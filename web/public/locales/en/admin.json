@@ -1,0 +1,193 @@
+{
+  "nav": {
+    "stats": "Statistics",
+    "calls": "Model calls",
+    "jobs": "Jobs",
+    "settings": "Settings",
+    "courses": "Catalogue"
+  },
+  "all": "All",
+  "empty": "Nothing here yet.",
+  "total_one": "{{count}} record",
+  "total_other": "{{count}} records",
+  "stats": {
+    "from": "From",
+    "to": "To",
+    "utc": "Days are counted in UTC.",
+    "daily": "By day",
+    "day": "Day",
+    "byStep": "By generation step",
+    "step": "Step",
+    "byModel": "By model",
+    "model": "Model",
+    "byOutcome": "Call outcomes",
+    "outcome": "Outcome",
+    "share": "Share",
+    "calls": "Calls",
+    "requests": "Requests",
+    "validShare": "Valid responses",
+    "cost": "Cost",
+    "tokensIn": "Input tokens",
+    "tokensOut": "Output tokens",
+    "avgMs": "Average time",
+    "p95Ms": "95th percentile",
+    "generatedCourses": "Generated courses",
+    "avgCourseCost": "Average per course",
+    "avgModuleCost": "Content per module",
+    "topCourses": "Most expensive courses",
+    "course": "Course",
+    "owner": "Owner",
+    "contentCost": "Content",
+    "modules": "Modules",
+    "perModule": "Content per module",
+    "deletedCourse": "deleted course",
+    "notes": "A request is one structured model query; it makes one call per attempt and is retried on an invalid answer. Valid responses = requests answered in the required structure within the allowed attempts (NFR-6). A generated course has lecture or task generation calls in the period; its cost covers every step, content per module covers lectures and tasks divided by the current number of main modules."
+  },
+  "steps": {
+    "topics": "Topics",
+    "sourceSearch": "Source search",
+    "diagnostic": "Diagnostic test",
+    "syllabus": "Syllabus",
+    "lecture": "Lectures",
+    "tasks": "Tasks",
+    "grading": "Grading",
+    "remediation": "Remediation",
+    "explain": "Explain differently",
+    "regenerate": "Regeneration"
+  },
+  "outcomes": {
+    "ok": "Valid",
+    "schemaError": "Wrong structure",
+    "validationError": "Failed checks",
+    "providerError": "Provider error"
+  },
+  "calls": {
+    "time": "Time",
+    "attempt": "Attempt",
+    "duration": "Duration",
+    "user": "User",
+    "error": "Error",
+    "modelHint": "Exact id; press Enter",
+    "costSource": {
+      "provider": "Cost reported by the provider",
+      "formula": "Cost by formula from the price table"
+    }
+  },
+  "jobs": {
+    "status": "Status",
+    "type": "Type",
+    "hint": "Retry re-runs a failed job from its first unfinished step. Resume continues a job stopped by its cost limit and grants it one more cost limit on top of what it has spent.",
+    "created": "Created",
+    "course": "Course",
+    "costVsLimit": "Cost / limit",
+    "steps": "Steps",
+    "retry": "Retry",
+    "resume": "Resume",
+    "retried": "The job was queued again",
+    "resumed": "The job was resumed with a raised limit",
+    "attempts_one": "{{count}} attempt",
+    "attempts_other": "{{count}} attempts"
+  },
+  "jobStatus": {
+    "queued": "Queued",
+    "running": "Running",
+    "done": "Done",
+    "stopped": "Stopped at limit",
+    "failed": "Failed"
+  },
+  "stepStatus": {
+    "pending": "pending",
+    "running": "running",
+    "done": "done",
+    "failed": "failed"
+  },
+  "jobTypes": {
+    "topics": "Topics",
+    "sourceSearch": "Source search",
+    "indexing": "Indexing",
+    "diagnostic": "Diagnostic test",
+    "syllabus": "Syllabus",
+    "content": "Content",
+    "remediation": "Remediation",
+    "regenerate": "Regeneration",
+    "demo": "Demo"
+  },
+  "courses": {
+    "search": "Search by title or owner e-mail",
+    "visibility": "In catalogue",
+    "shown": "Shown",
+    "hiddenLabel": "Hidden",
+    "hint": "Published courses. Hiding removes a course from the catalogue only: the owner and everyone who joined keep their courses.",
+    "language": "Language",
+    "hide": "Hide",
+    "unhide": "Show again",
+    "hidden": "The course is hidden from the catalogue",
+    "unhidden": "The course is back in the catalogue"
+  },
+  "settings": {
+    "save": "Save settings",
+    "saved": "Settings saved; they apply to the next requests and jobs",
+    "invalid": "Some values are invalid; nothing was saved",
+    "failed": "Could not save the settings",
+    "lastChange": "Last changed by {{email}} on {{at}} (fields: {{keys}}).",
+    "groups": {
+      "models": "Model per step",
+      "prices": "Model prices",
+      "cost": "Cost limit and retries",
+      "limits": "Learner limits",
+      "adaptation": "Adaptation and mastery model",
+      "retrieval": "Source retrieval",
+      "notifications": "Notifications",
+      "other": "Other"
+    },
+    "groupHints": {
+      "models": "Model ids as the provider expects them. A model without a price is counted as free.",
+      "prices": "USD per million tokens, used for formula 3.9 when the provider does not report the cost.",
+      "limits": "How many model requests a learner may trigger; exceeding a limit is refused with a message."
+    },
+    "fields": {
+      "costLimitUsd": "Cost limit per job, USD",
+      "maxAttempts": "Attempts per model request",
+      "maxConcurrentJobs": "Jobs running at once",
+      "maxGradingsPerTask": "Gradings per task",
+      "maxRegenerationsPerResource": "Regenerations per lecture or task",
+      "maxExplanationsPerLecture": "Re-explanations per lecture",
+      "maxRemediationsPerTopic": "Remediation modules per topic",
+      "maxCoursesPerUserPerDay": "New courses per learner per day",
+      "maxSyllabusRegenerations": "Syllabus regenerations per course",
+      "passScore": "Pass score",
+      "skipThreshold": "Skip offer threshold",
+      "bktTransit": "BKT transit P(T)",
+      "bktSlip": "BKT slip P(S)",
+      "bktGuess": "BKT guess P(G)",
+      "initialMastery": "Initial mastery by level",
+      "moduleHours": "Hours per module",
+      "retrievalTopK": "Chunks per query (top K)",
+      "retrievalMinScore": "Minimum similarity",
+      "reminderAfterDays": "Remind after days without activity"
+    },
+    "sub": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "hints": {
+      "costLimitUsd": "A job stops when it reaches it; an administrator may resume it.",
+      "maxConcurrentJobs": "Takes effect for jobs started after the change.",
+      "passScore": "Share of points from 0 to 1.",
+      "skipThreshold": "Probability from 0 to 1."
+    },
+    "price": {
+      "model": "Model",
+      "input": "Input, USD / 1M",
+      "output": "Output, USD / 1M",
+      "add": "Add a model",
+      "remove": "Remove"
+    },
+    "issues": {
+      "too_small": "Must be at least {{min}}",
+      "too_big": "Must be at most {{max}}",
+      "invalid_type": "Enter a value"
+    }
+  }
+}

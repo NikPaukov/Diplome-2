@@ -1,0 +1,9 @@
+{
+  "title": "E-mail notifications",
+  "question": "Turn off e-mail notifications from Stezhka? You will no longer get messages about finished course generation or reminders to continue learning.",
+  "confirm": "Turn off notifications",
+  "done": "Notifications are off. You can turn them on again in your profile.",
+  "profileLink": "Go to profile",
+  "invalid": "This link is invalid. You can turn notifications off in your profile instead.",
+  "error": "Could not save the change. Try again later."
+}
