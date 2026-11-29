@@ -1,0 +1,96 @@
+{
+  "loadFailed": "Could not load the course.",
+  "notReady": {
+    "generating": "The course materials are still being generated. Come back a little later.",
+    "failed": "The course could not be generated.",
+    "home": "To my courses"
+  },
+  "progress": "Course progress",
+  "contents": "Course contents",
+  "moduleN": "Module {{n}}",
+  "moduleProgress": "Progress of module “{{title}}”",
+  "remediation": "Additional",
+  "status": {
+    "locked": "Locked",
+    "open": "Open",
+    "completed": "Completed",
+    "skipped": "Skipped"
+  },
+  "types": {
+    "lecture": "Lecture",
+    "mcq": "Multiple-choice question",
+    "open": "Open question",
+    "practice": "Practice task",
+    "code": "Programming task"
+  },
+  "done": "done",
+  "lockedHint": "Opens once the previous modules are finished",
+  "prev": "Previous",
+  "next": "Next",
+  "mastery": {
+    "title": "Mastery of sub-topics",
+    "target": "Your target is {{percent}} %",
+    "empty": "Mastery has not been estimated yet."
+  },
+  "lecture": {
+    "ungrounded": "Generated without sources",
+    "ungroundedHint": "This lecture is not based on approved sources: double-check important facts yourself.",
+    "references": "Sources",
+    "unavailable": "The source text is not available",
+    "markRead": "Mark as read",
+    "read": "Read"
+  },
+  "mcq": {
+    "chooseOne": "Choose one answer",
+    "chooseMany": "Choose all correct answers",
+    "check": "Check",
+    "retry": "Answer again",
+    "right": "Correct!",
+    "wrong": "Incorrect.",
+    "isCorrect": "correct answer",
+    "yourWrong": "your choice is wrong",
+    "explanation": "Explanation"
+  },
+  "text": {
+    "answer": "Your answer",
+    "rubric": "Grading criteria",
+    "upTo": "up to {{max}} pts",
+    "submit": "Submit for grading",
+    "triesLeft": "Gradings left: {{count}}",
+    "noTries": "No gradings of this task are left. Your last score is kept.",
+    "grading": "The model is grading your answer; this can take up to a minute…",
+    "pending": "Your answer could not be graded right now. It is saved: submit it again later — no try is used.",
+    "score": "Score: {{percent}} %",
+    "points": "{{points}} of {{max}}",
+    "criterion": "Criterion",
+    "pointsHeader": "Points",
+    "comment": "Comment",
+    "mistakes": "Mistakes",
+    "noMistakes": "No mistakes found."
+  },
+  "code": {
+    "saved": "Saved attempt: {{passed}} of {{total}} tests ({{percent}} %)",
+    "solution": "Reference solution"
+  },
+  "history": {
+    "show": "Attempt history",
+    "empty": "No attempts yet.",
+    "pending": "awaiting grading",
+    "read": "read",
+    "score": "{{percent}} %"
+  },
+  "finished": {
+    "title": "Module “{{title}}” completed!",
+    "opened": "The next module is open: “{{title}}”.",
+    "last": "That was the last module of the course.",
+    "go": "Go to the next module",
+    "dismiss": "Close"
+  },
+  "errors": {
+    "grading_limit_reached": "No gradings of this task are left",
+    "grading_in_progress": "This answer is already being graded — please wait",
+    "module_locked": "Finish the previous modules first",
+    "resource_not_found": "Task not found",
+    "validation_error": "Invalid answer"
+  }
+}

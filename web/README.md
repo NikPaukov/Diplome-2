@@ -13,5 +13,3 @@ npx tsc --noEmit -p web && npm run lint -w web && npm test -w web && npm run bui
   strings go to `public/locales/{uk,en}/<ns>.json`. `common` is always loaded.
 - API calls: `api()` / `streamEvents()` from `lib/api.ts`. User: `useUser()` from `context/user.tsx`.
 - Guest routes are listed in `middleware.ts`; everything else requires sign-in.
-- `parked/` holds the old course viewer (pages, components, locales). It is excluded from the build,
-  type-check and lint and does not compile against the new types — raw material only.

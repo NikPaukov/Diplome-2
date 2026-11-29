@@ -13,7 +13,7 @@ import { SourceDocument } from './models/source-document';
 
 export const FIXTURE_COURSE_ID = new Types.ObjectId('65a000000000000000000001');
 
-/** Inserts a complete "ready" course (all resource types, citations, two topics) for `owner`. */
+/** Inserts a complete "ready" course (all resource types, code in Python and JavaScript, citations, two topics) for `owner`. */
 export async function seedFixtureCourse(owner: Types.ObjectId, courseId = new Types.ObjectId()) {
   const profile = await LearnerProfile.create({
     user: owner,
@@ -135,6 +135,29 @@ export async function seedFixtureCourse(owner: Types.ObjectId, courseId = new Ty
         rubric: [
           { criterion: 'Пояснено різницю між рядками та числами для оператора +', maxPoints: 2 },
           { criterion: 'Наведено перетворення через int()', maxPoints: 1 },
+        ],
+      },
+    },
+    {
+      ...base,
+      module: m1._id,
+      order: 4,
+      type: 'code',
+      objectives: ['o2'],
+      content: {
+        statement:
+          'Для порівняння з Python: у JavaScript оператор `+` теж склеює рядки. Напишіть функцію `addStrings(a, b)`, яка отримує два числа, записані рядками, і повертає їхню **суму як число**.',
+        language: 'javascript',
+        entrypoint: 'addStrings',
+        starterCode: 'function addStrings(a, b) {\n  // ваш код\n}\n',
+        solution: 'function addStrings(a, b) {\n  return Number(a) + Number(b);\n}\n',
+        tests: [
+          { name: 'додатні числа', args: ['2', '3'], expected: 5, hidden: false },
+          { name: 'від’ємне число', args: ['10', '-4'], expected: 6, hidden: false },
+          { name: 'нулі', args: ['0', '0'], expected: 0, hidden: false },
+          { name: 'дробове число', args: ['1.5', '2'], expected: 3.5, hidden: true },
+          { name: 'обидва від’ємні', args: ['-1', '-1'], expected: -2, hidden: true },
+          { name: 'сотні', args: ['100', '200'], expected: 300, hidden: true },
         ],
       },
     },

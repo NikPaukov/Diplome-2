@@ -1,9 +1,0 @@
-{
-  "resource": "Resource",
-  "completed": "Completed",
-  "complete": "Complete Resource",
-  "selectResource": "Select a resource to view its content.",
-  "assignment": "Assignment",
-  "unknown": "Unknown resource type",
-  "completeCourse": "Complete course"
-}

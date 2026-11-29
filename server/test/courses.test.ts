@@ -72,7 +72,6 @@ describe('course DTO', () => {
     expect(revealed.content.explanation).toBeTruthy();
 
     const list = await get('/api/courses', aliceAuth);
-    const tasks = await Resource.countDocuments({ course: courseId, type: { $ne: 'lecture' } });
-    expect(list.body.items[0].progress).toBeCloseTo(1 / tasks);
+    expect(list.body.items[0].progress).toBeCloseTo(1 / (await Resource.countDocuments({ course: courseId })));
   });
 });

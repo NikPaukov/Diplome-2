@@ -58,10 +58,76 @@ export type ModuleKind = z.infer<typeof ModuleKind>;
 export const ModuleStatus = z.enum(['locked', 'open', 'completed', 'skipped']);
 export type ModuleStatus = z.infer<typeof ModuleStatus>;
 
+export const AttemptStatus = z.enum(['pending', 'graded']);
+export type AttemptStatus = z.infer<typeof AttemptStatus>;
+
+/** Model grading of an open / practice answer (FR-25): points per rubric criterion, in rubric order. */
+export const GradingFeedback = z.object({
+  points: z.array(z.number()),
+  comment: z.string(),
+  mistakes: z.array(z.string()),
+});
+export type GradingFeedback = z.infer<typeof GradingFeedback>;
+
+/** Result of a code submission as reported by the in-browser runner (FR-26). */
+export const CodeFeedback = z.object({
+  passed: z.number(),
+  total: z.number(),
+  tests: z.array(z.object({ name: z.string(), hidden: z.boolean(), passed: z.boolean() })),
+});
+export type CodeFeedback = z.infer<typeof CodeFeedback>;
+
+/** One attempt at a resource. A lecture's only "attempt" is `{ read: true }`, graded at once with score 1. */
+export const AttemptDto = z.object({
+  id: z.string(),
+  resourceId: z.string(),
+  status: AttemptStatus,
+  score: z.number().optional(),
+  answer: z.object({
+    read: z.literal(true).optional(),
+    selected: z.array(z.number()).optional(),
+    text: z.string().optional(),
+    code: z.string().optional(),
+  }),
+  feedback: z.union([GradingFeedback, CodeFeedback]).optional(),
+  createdAt: z.string(),
+});
+export type AttemptDto = z.infer<typeof AttemptDto>;
+
+// Attempt request bodies; the resource type decides which one applies.
+export const ReadBody = z.object({ read: z.literal(true) }).strict();
+export const McqAnswerBody = z.object({ selected: z.array(z.number().int().nonnegative()).min(1).max(50) }).strict();
+export const TextAnswerBody = z.object({ text: z.string().trim().min(1).max(10_000) }).strict();
+export const CodeAnswerBody = z
+  .object({
+    code: z.string().max(50_000),
+    score: z.number().min(0).max(1),
+    passed: z.number().int().nonnegative(),
+    total: z.number().int().positive(),
+    // In task order; shorter than `total` when the run was killed (the rest count as failed).
+    tests: z.array(z.object({ name: z.string(), passed: z.boolean() }).strict()).max(200),
+  })
+  .strict();
+export type CodeAnswerBody = z.infer<typeof CodeAnswerBody>;
+
+/** Source behind a lecture's `[n]` marker; only `n` when the cited text is not available (e.g. a copied course). */
+export const ReferenceDto = z.object({ n: z.number(), title: z.string().optional(), url: z.string().optional(), excerpt: z.string().optional() });
+export type ReferenceDto = z.infer<typeof ReferenceDto>;
+
 // Client views of the content: answers, explanations and reference solutions are absent until a graded attempt.
-const resourceBase = { id: z.string(), order: z.number(), objectives: z.array(z.string()), version: z.number() };
+// `done`: a lecture marked read or a task with a graded attempt; `attempt`: the latest one;
+// `gradingsLeft`: open / practice only, model gradings still allowed (FR-25).
+const resourceBase = {
+  id: z.string(),
+  order: z.number(),
+  objectives: z.array(z.string()),
+  version: z.number(),
+  done: z.boolean(),
+  attempt: AttemptDto.optional(),
+  gradingsLeft: z.number().optional(),
+};
 export const ResourceDto = z.discriminatedUnion('type', [
-  z.object({ ...resourceBase, type: z.literal('lecture'), content: LectureContent }),
+  z.object({ ...resourceBase, type: z.literal('lecture'), content: LectureContent.extend({ references: z.array(ReferenceDto) }) }),
   z.object({ ...resourceBase, type: z.literal('mcq'), content: McqFields.partial({ correct: true, explanation: true }) }),
   z.object({ ...resourceBase, type: z.literal('open'), content: OpenContent }),
   z.object({ ...resourceBase, type: z.literal('practice'), content: PracticeContent }),
@@ -76,6 +142,7 @@ export const ModuleDto = z.object({
   kind: ModuleKind,
   status: ModuleStatus,
   objectives: z.array(Objective),
+  progress: z.number(),
   resources: z.array(ResourceDto),
 });
 export type ModuleDto = z.infer<typeof ModuleDto>;
@@ -90,7 +157,7 @@ const courseBase = {
   createdAt: z.string(),
 };
 
-/** Item of "my courses"; `progress` = share of tasks with a graded attempt, 0..1. */
+/** Item of "my courses"; `progress` as defined by `progress()` in server modules/grading/service.ts, 0..1. */
 export const CourseSummaryDto = z.object({ ...courseBase, moduleCount: z.number(), progress: z.number() });
 export type CourseSummaryDto = z.infer<typeof CourseSummaryDto>;
 
@@ -98,9 +165,23 @@ export const CourseDto = z.object({
   ...courseBase,
   grounded: z.boolean(),
   visibility: Visibility,
+  progress: z.number(),
+  /** P(L) per topic id as stored (FR-27). */
+  mastery: z.array(z.object({ topic: z.string(), probability: z.number() })),
   modules: z.array(ModuleDto),
 });
 export type CourseDto = z.infer<typeof CourseDto>;
+
+/**
+ * What happened after the learner finished a module (every task graded). Today the next module simply opens;
+ * adaptation (FR-29/30) adds its reinforce / skip offers here.
+ */
+export const ModuleFinishedDto = z.object({ moduleId: z.string(), openedModuleId: z.string().optional() });
+export type ModuleFinishedDto = z.infer<typeof ModuleFinishedDto>;
+
+/** Response of POST /courses/:courseId/resources/:resourceId/attempts. */
+export const AttemptResultDto = z.object({ attempt: AttemptDto, moduleFinished: ModuleFinishedDto.optional() });
+export type AttemptResultDto = z.infer<typeof AttemptResultDto>;
 
 export const JobStatus = z.enum(['queued', 'running', 'done', 'stopped', 'failed']);
 export type JobStatus = z.infer<typeof JobStatus>;
@@ -123,3 +204,32 @@ export const JobDto = z.object({
   updatedAt: z.string(),
 });
 export type JobDto = z.infer<typeof JobDto>;
+
+export const SourceStatus = z.enum(['proposed', 'approved', 'rejected', 'indexed', 'failed']);
+export type SourceStatus = z.infer<typeof SourceStatus>;
+
+/** A course source (thesis table 3.6); `error` says why indexing failed. */
+export const SourceDto = z.object({
+  id: z.string(),
+  origin: z.enum(['upload', 'web']),
+  title: z.string(),
+  url: z.string().optional(),
+  summary: z.string().optional(),
+  status: SourceStatus,
+  chunkCount: z.number(),
+  error: z.string().optional(),
+});
+export type SourceDto = z.infer<typeof SourceDto>;
+
+/** GET /courses/:id/sources: the sources step of the wizard. Jobs are the latest of their type. */
+export const SourcesStateDto = z.object({
+  sources: z.array(SourceDto),
+  searchJob: JobDto.optional(),
+  indexJob: JobDto.optional(),
+  searchesLeft: z.number(),
+  limits: z.object({ maxFileBytes: z.number(), maxFiles: z.number() }),
+});
+export type SourcesStateDto = z.infer<typeof SourcesStateDto>;
+
+/** PATCH /courses/:id/sources/:sourceId — reject or restore a proposed web source. */
+export const SourcePatchBody = z.object({ status: z.enum(['proposed', 'rejected']) }).strict();

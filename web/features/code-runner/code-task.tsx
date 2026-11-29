@@ -6,6 +6,8 @@ import { KeyboardEvent, useId, useRef, useState } from "react";
 
 import { loadPython, RunResult, runTests, TestResult } from "./runner";
 
+import Markdown from "@/features/course-view/markdown";
+
 export type CodeTaskContent = Extract<ResourceDto, { type: "code" }>["content"];
 
 export type CodeSubmission = {
@@ -99,8 +101,7 @@ export default function CodeTask({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Markdown shown as plain text: the web app has no markdown renderer yet. */}
-      <p className="whitespace-pre-wrap">{task.statement}</p>
+      <Markdown text={task.statement} />
       <p className="text-small text-default-500">
         {t("entrypoint", {
           name: task.entrypoint,
