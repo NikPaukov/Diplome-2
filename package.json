@@ -1,0 +1,5 @@
+{
+  "name": "stezhka",
+  "private": true,
+  "workspaces": ["shared", "server", "web"]
+}

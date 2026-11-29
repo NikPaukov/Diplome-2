@@ -1,0 +1,27 @@
+import { CourseStatus, DEFAULT_TARGET_MASTERY, Language, Visibility } from '@stezhka/shared';
+import { type HydratedDocumentFromSchema, Schema, model } from 'mongoose';
+
+const topicSchema = new Schema({ id: { type: String, required: true }, title: { type: String, required: true } }, { _id: false });
+
+const courseSchema = new Schema(
+  {
+    owner: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    profile: { type: Schema.Types.ObjectId, ref: 'LearnerProfile', required: true },
+    title: { type: String, required: true },
+    language: { type: String, enum: Language.options, required: true },
+    topics: { type: [topicSchema], default: [] },
+    status: { type: String, enum: CourseStatus.options, required: true, default: 'draft' },
+    targetMastery: { type: Number, required: true, min: 0.5, max: 0.95, default: DEFAULT_TARGET_MASTERY },
+    grounded: { type: Boolean, required: true, default: false },
+    visibility: { type: String, enum: Visibility.options, required: true, default: 'private' },
+    shareToken: String,
+    sourceCourse: { type: Schema.Types.ObjectId, ref: 'Course' },
+    hiddenByAdmin: { type: Boolean, required: true, default: false },
+  },
+  { timestamps: true },
+);
+courseSchema.index({ owner: 1, createdAt: -1 });
+courseSchema.index({ shareToken: 1 }, { unique: true, partialFilterExpression: { shareToken: { $type: 'string' } } });
+
+export const Course = model('Course', courseSchema);
+export type CourseDoc = HydratedDocumentFromSchema<typeof courseSchema>;
