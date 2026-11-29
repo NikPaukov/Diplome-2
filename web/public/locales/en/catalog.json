@@ -1,0 +1,61 @@
+{
+  "title": "Course catalogue",
+  "description": "Courses that learners have published: browse, preview the programme and join for free.",
+  "search": {
+    "label": "Search by title or topic",
+    "placeholder": "e.g. Python, SQL, цикли",
+    "language": "Language",
+    "level": "Level",
+    "any": "Any",
+    "submit": "Search",
+    "reset": "Reset"
+  },
+  "results": "{{count}} courses found",
+  "empty": "No courses have been published yet.",
+  "noResults": "Nothing matches your search. Try other words or remove the filters.",
+  "page": "Page {{page}} of {{pages}}",
+  "prev": "Previous",
+  "next": "Next",
+  "levels": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },
+  "modules_one": "{{count}} module",
+  "modules_other": "{{count}} modules",
+  "preview": {
+    "topics": "Sub-topics",
+    "programme": "Programme",
+    "moduleN": "Module {{n}}",
+    "metaDescription": "{{level}} course, {{modules}}. Sub-topics: {{topics}}.",
+    "notFound": "This course is not available: it was unpublished, the link was replaced, or it never existed.",
+    "toCatalog": "To the catalogue",
+    "sharedBadge": "Shared by link"
+  },
+  "join": {
+    "title": "Join this course",
+    "hint": "You get your own copy: your progress and mastery are tracked separately, the author sees nothing of it.",
+    "level": "Your level in this topic",
+    "target": "Target mastery",
+    "submit": "Join and start",
+    "signIn": "Sign in to join",
+    "existing": "You had already joined this course — opening your copy."
+  },
+  "share": {
+    "button": "Sharing",
+    "title": "Who can see this course",
+    "private": "Only me",
+    "link": "Anyone with the link",
+    "public": "Published in the catalogue",
+    "hint": "Others get a clean copy: modules and materials, without your progress, answers, additional modules or uploaded files.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "regenerate": "Replace link",
+    "regenerateHint": "The old link stops working.",
+    "hidden": "A moderator has hidden this course from the catalogue. The link still works.",
+    "linkLabel": "Link to the course"
+  },
+  "errors": {
+    "own_course": "This is your own course.",
+    "join_limit_reached": "You have joined too many courses today. Try again tomorrow.",
+    "course_not_found": "This course is not available any more.",
+    "copy_not_shareable": "A course joined from someone else cannot be shared.",
+    "course_not_ready": "The course can be shared once it is ready."
+  }
+}
