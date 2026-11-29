@@ -2,6 +2,7 @@
   "newTitle": "New course",
   "newIntro": "Tell us what you want to learn. We will split the topic into sub-topics, find sources, check where you start from and propose a syllabus you can change.",
   "wizardTitle": "Course creation",
+  "stagesLabel": "Stages of course creation",
   "stages": {
     "draft": "Questionnaire",
     "sources": "Sources",
@@ -38,6 +39,13 @@
     }
   },
   "questionnaire": "Questionnaire",
+  "questionnaireEdit": "Change the questionnaire",
+  "summary": {
+    "level": "Level",
+    "time": "Time",
+    "timeValue": "{{h}} h × {{w}} wk",
+    "target": "Target mastery"
+  },
   "load": {
     "failed": "Could not load the course.",
     "retry": "Try again"
@@ -75,12 +83,13 @@
     "submit": "Submit answers"
   },
   "mastery": {
-    "title": "Your starting level",
+    "title": "What you already know",
     "skipped": "Based on your self-assessment"
   },
   "syllabus": {
-    "title": "Syllabus",
-    "summary": "{{count}} modules, about {{hours}} h",
+    "title": "Here is your route",
+    "summary_one": "{{count}} module, about {{hours}} h in total. Rename, reorder or remove modules before we write the lectures and exercises.",
+    "summary_other": "{{count}} modules, about {{hours}} h in total. Rename, reorder or remove modules before we write the lectures and exercises.",
     "doesNotFit": "The goal needs about {{nTopic}} modules, but {{nTime}} fit into your time. The syllabus is shortened to {{n}}. Narrow the goal or extend the duration in the questionnaire, then regenerate.",
     "dropped": "Left out",
     "hours": "{{h}} h",
@@ -97,7 +106,7 @@
     "commentHint": "Optional. For example: more practice, fewer theory modules",
     "regenerationsLeft": "Regenerations left: {{n}}",
     "noRegenerations": "No regenerations left",
-    "approve": "Approve syllabus",
+    "approve": "Approve the route",
     "generateFirst": "Generate syllabus"
   },
   "approved": {

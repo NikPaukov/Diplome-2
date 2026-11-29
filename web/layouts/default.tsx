@@ -24,14 +24,14 @@ export default function DefaultLayout({ children, title, requireUser }: Props) {
         <link href="/favicon.ico" rel="icon" />
       </Head>
       <AppNavbar />
-      <main className="mx-auto w-full max-w-5xl flex-grow px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-page flex-grow px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         {requireUser && loading && (
           <div className="flex justify-center py-16">
             <Spinner size="lg" />
           </div>
         )}
         {requireUser && !loading && !user && (
-          <p className="text-center text-default-500">
+          <p className="py-16 text-center text-default-500">
             {t("errors.noAccount")}
           </p>
         )}

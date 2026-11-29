@@ -121,7 +121,7 @@ function Totals({ data }: { data: StatsDto }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {tiles.map(([label, value]) => (
-        <Card key={label} shadow="sm">
+        <Card key={label} className="surface" shadow="none">
           <CardBody className="gap-1">
             <p className="text-small text-default-500">{label}</p>
             <p className="text-xl font-semibold tabular-nums">{value}</p>

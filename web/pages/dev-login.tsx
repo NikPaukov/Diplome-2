@@ -1,10 +1,11 @@
 import type { GetStaticPropsContext } from "next";
 
-import { Button, Card, CardBody, Input } from "@heroui/react";
+import { Button, Input } from "@heroui/react";
 import { useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
 import { FormEvent, useState } from "react";
 
+import { field } from "@/components/field";
 import DefaultLayout from "@/layouts/default";
 import { DEV_AUTH, DEV_USER_COOKIE, writeCookie } from "@/lib/auth";
 import { withI18n } from "@/lib/i18n";
@@ -32,24 +33,23 @@ export default function DevLoginPage() {
 
   return (
     <DefaultLayout title={t("devLogin.title")}>
-      <Card className="mx-auto max-w-sm">
-        <CardBody className="p-4 sm:p-6">
-          <form className="flex flex-col gap-4" onSubmit={submit}>
-            <h1 className="text-xl font-semibold">{t("devLogin.title")}</h1>
-            <p className="text-small text-default-500">{t("devLogin.hint")}</p>
-            <Input
-              isRequired
-              label={t("devLogin.email")}
-              type="email"
-              value={email}
-              onValueChange={setEmail}
-            />
-            <Button color="primary" type="submit">
-              {t("devLogin.submit")}
-            </Button>
-          </form>
-        </CardBody>
-      </Card>
+      <div className="surface mx-auto max-w-sm p-5 sm:p-8">
+        <form className="flex flex-col gap-4" onSubmit={submit}>
+          <h1 className="text-2xl tracking-[-0.02em]">{t("devLogin.title")}</h1>
+          <p className="text-small text-default-500">{t("devLogin.hint")}</p>
+          <Input
+            {...field}
+            isRequired
+            label={t("devLogin.email")}
+            type="email"
+            value={email}
+            onValueChange={setEmail}
+          />
+          <Button className="font-semibold" color="primary" type="submit">
+            {t("devLogin.submit")}
+          </Button>
+        </form>
+      </div>
     </DefaultLayout>
   );
 }

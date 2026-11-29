@@ -171,7 +171,9 @@ export function SourcesStep({ courseId, onDone }: Props) {
     return loadFailed ? (
       <div className="flex flex-col items-center gap-3 py-12 text-center">
         <p className="text-default-500">{t("loadFailed")}</p>
-        <Button onPress={() => void reload()}>{t("retry")}</Button>
+        <Button variant="bordered" onPress={() => void reload()}>
+          {t("retry")}
+        </Button>
       </div>
     ) : (
       <div className="flex justify-center py-12">
@@ -195,8 +197,10 @@ export function SourcesStep({ courseId, onDone }: Props) {
   return (
     <section className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold sm:text-2xl">{t("title")}</h2>
-        <p className="text-default-500">
+        <h2 className="text-[1.75rem] leading-tight tracking-[-0.02em] sm:text-[2.125rem]">
+          {t("title")}
+        </h2>
+        <p className="max-w-prose text-default-500">
           {t(confirmed ? "introIndex" : "intro")}
         </p>
       </header>
@@ -261,12 +265,13 @@ export function SourcesStep({ courseId, onDone }: Props) {
       )}
 
       {!confirmed && (
-        <div className="flex flex-col gap-2 rounded-large border-2 border-dashed border-default-200 p-4">
+        <div className="flex flex-col gap-3 rounded-large border border-dashed border-ahead p-5">
           <div className="flex flex-wrap items-center gap-3">
             <Button
+              className="bg-content1"
               isDisabled={locked || uploads.length >= limits.maxFiles}
-              startContent={<UploadIcon size={16} />}
-              variant="flat"
+              startContent={<UploadIcon aria-hidden size={16} />}
+              variant="bordered"
               onPress={() => fileInput.current?.click()}
             >
               {t("upload")}
@@ -295,13 +300,14 @@ export function SourcesStep({ courseId, onDone }: Props) {
           {upload && (
             <Progress
               aria-label={t("uploading", { name: upload.name })}
+              classNames={{ track: "bg-track" }}
               label={t("uploading", { name: upload.name })}
               size="sm"
               value={Math.round(upload.progress * 100)}
             />
           )}
           {uploadErrors.length > 0 && (
-            <ul className="text-small text-danger" role="alert">
+            <ul className="text-small text-danger-600" role="alert">
               {uploadErrors.map((error) => (
                 <li key={error} className="break-words">
                   {error}
@@ -316,7 +322,7 @@ export function SourcesStep({ courseId, onDone }: Props) {
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
           <Button
             isDisabled={locked || searching}
-            variant="light"
+            variant="bordered"
             onPress={() =>
               act(async () => {
                 await api(`${base}/skip`, { method: "POST", toast: false });
@@ -327,6 +333,7 @@ export function SourcesStep({ courseId, onDone }: Props) {
             {t("skip")}
           </Button>
           <Button
+            className="font-semibold"
             color="primary"
             isDisabled={locked || searching || chosen.length === 0}
             isLoading={busy}
@@ -343,7 +350,7 @@ export function SourcesStep({ courseId, onDone }: Props) {
 
       {indexJob?.status === "done" && (
         <div className="flex justify-end">
-          <Button color="primary" onPress={onDone}>
+          <Button className="font-semibold" color="primary" onPress={onDone}>
             {t("next")}
           </Button>
         </div>
@@ -369,8 +376,8 @@ function SearchStatus({
 
   if (!job || running(job)) {
     return (
-      <Card shadow="sm">
-        <CardBody className="flex flex-row items-center gap-3">
+      <Card className="surface" shadow="none">
+        <CardBody className="flex flex-row items-center gap-3 p-5">
           <Spinner size="sm" />
           <div>
             <p>{t("searching")}</p>
@@ -390,19 +397,19 @@ function SearchStatus({
   return (
     <div className="flex flex-col gap-2">
       {message && (
-        <Card className="bg-warning-50" shadow="none">
-          <CardBody>
+        <Card className="bg-blaze-tint text-blaze-ink" shadow="none">
+          <CardBody className="px-5 py-4">
             <p>{t(message)}</p>
-            <p className="text-small text-default-600">{t("noSourcesHint")}</p>
+            <p className="text-small">{t("noSourcesHint")}</p>
           </CardBody>
         </Card>
       )}
       {searchesLeft > 0 && (
         <div className="flex flex-wrap items-center gap-3">
           <Button
+            className="bg-content1"
             isDisabled={busy}
-            size="sm"
-            startContent={<GlobeIcon size={16} />}
+            startContent={<GlobeIcon aria-hidden size={16} />}
             variant="bordered"
             onPress={onSearch}
           >
@@ -439,6 +446,7 @@ function IndexStatus({
       <Progress
         showValueLabel
         aria-label={t("indexing")}
+        classNames={{ track: "bg-track" }}
         label={label ? t("indexingSource", { title: label }) : t("indexing")}
         maxValue={Math.max(total, 1)}
         value={done}
@@ -448,10 +456,15 @@ function IndexStatus({
   }
   if (job.status !== "done") {
     return (
-      <Card className="bg-danger-50" shadow="none">
-        <CardBody className="flex flex-col items-start gap-2">
+      <Card className="bg-danger-50 text-danger-700" shadow="none">
+        <CardBody className="flex flex-col items-start gap-3 p-4">
           <p>{t("indexingFailed")}</p>
-          <Button isDisabled={busy} size="sm" onPress={onRetry}>
+          <Button
+            className="border-danger-600 bg-content1 text-danger-600"
+            isDisabled={busy}
+            variant="bordered"
+            onPress={onRetry}
+          >
             {t("retry")}
           </Button>
         </CardBody>
@@ -460,15 +473,20 @@ function IndexStatus({
   }
 
   return (
-    <Card className={indexed ? "bg-success-50" : "bg-warning-50"} shadow="none">
-      <CardBody>
+    <Card
+      className={
+        indexed
+          ? "bg-success-50 text-success-700"
+          : "bg-blaze-tint text-blaze-ink"
+      }
+      shadow="none"
+    >
+      <CardBody className="px-5 py-4">
         <p>{t("indexed", { indexed, total: indexed + failed })}</p>
         {failed > 0 && indexed > 0 && (
-          <p className="text-small text-default-600">{t("partlyFailed")}</p>
+          <p className="text-small">{t("partlyFailed")}</p>
         )}
-        {indexed === 0 && (
-          <p className="text-small text-default-600">{t("noneIndexed")}</p>
-        )}
+        {indexed === 0 && <p className="text-small">{t("noneIndexed")}</p>}
       </CardBody>
     </Card>
   );
@@ -501,8 +519,8 @@ function SourceItem({
 
   return (
     <li>
-      <Card className={rejected ? "opacity-60" : undefined} shadow="sm">
-        <CardBody className="flex flex-col gap-2">
+      <Card className={`surface ${rejected ? "opacity-60" : ""}`} shadow="none">
+        <CardBody className="flex flex-col gap-2 p-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 flex-1 items-start gap-2">
               {source.origin === "web" ? (
@@ -524,7 +542,7 @@ function SourceItem({
                 </h3>
                 {safeUrl && (
                   <a
-                    className="block truncate text-small text-primary"
+                    className="block truncate text-small text-primary underline-offset-2 hover:underline"
                     href={safeUrl}
                     rel="noopener noreferrer nofollow"
                     target="_blank"
@@ -548,7 +566,7 @@ function SourceItem({
             </div>
           </div>
           {source.summary && (
-            <p className="line-clamp-3 break-words text-small text-default-600">
+            <p className="line-clamp-3 break-words text-small text-default-500">
               {source.summary}
             </p>
           )}
@@ -558,7 +576,7 @@ function SourceItem({
             </p>
           )}
           {source.status === "failed" && (
-            <p className="text-small text-danger">
+            <p className="text-small text-danger-600">
               {i18n.exists(`sources:${failure}`)
                 ? t(failure)
                 : t("failure.unknown")}
@@ -569,8 +587,7 @@ function SourceItem({
             source.origin === "web" && (
               <Button
                 className="self-start"
-                size="sm"
-                variant="light"
+                variant="bordered"
                 onPress={() => onStatus(rejected ? "proposed" : "rejected")}
               >
                 {t(rejected ? "restore" : "reject")}
@@ -578,10 +595,8 @@ function SourceItem({
             )}
           {!disabled && source.origin === "upload" && (
             <Button
-              className="self-start"
-              color="danger"
-              size="sm"
-              variant="light"
+              className="self-start text-danger-600"
+              variant="bordered"
               onPress={onDelete}
             >
               {t("delete")}

@@ -5,7 +5,6 @@ import {
   Button,
   Card,
   CardBody,
-  Chip,
   Input,
   Radio,
   RadioGroup,
@@ -14,6 +13,7 @@ import { Share2Icon } from "lucide-react";
 import { useTranslation } from "next-i18next";
 import { useEffect, useState } from "react";
 
+import { field, radio } from "@/components/field";
 import { showCatalogError } from "@/features/catalog/preview";
 import { api } from "@/lib/api";
 
@@ -65,17 +65,16 @@ export default function SharePanel({ courseId }: { courseId: string }) {
       <Button
         aria-controls="course-sharing"
         aria-expanded={open}
-        className="self-start"
-        size="sm"
+        className="self-start bg-content1"
         startContent={<Share2Icon aria-hidden size={16} />}
-        variant="flat"
+        variant="bordered"
         onPress={() => setOpen(!open)}
       >
         {t("share.button")} · {t(`share.${sharing.visibility}`)}
       </Button>
       {open && (
-        <Card id="course-sharing" shadow="sm">
-          <CardBody className="flex flex-col gap-4 p-4">
+        <Card className="surface" id="course-sharing" shadow="none">
+          <CardBody className="flex flex-col gap-4 p-5">
             <RadioGroup
               isDisabled={busy}
               label={t("share.title")}
@@ -85,6 +84,7 @@ export default function SharePanel({ courseId }: { courseId: string }) {
               {(["private", "link", "public"] as const).map((v) => (
                 <Radio
                   key={v}
+                  classNames={radio}
                   isDisabled={v !== "private" && !sharing.canShare}
                   value={v}
                 >
@@ -94,17 +94,14 @@ export default function SharePanel({ courseId }: { courseId: string }) {
             </RadioGroup>
             <p className="text-small text-default-500">{t("share.hint")}</p>
             {sharing.hiddenByAdmin && sharing.visibility === "public" && (
-              <Chip
-                className="h-auto whitespace-normal py-1"
-                color="warning"
-                variant="flat"
-              >
+              <p className="rounded-medium bg-blaze-tint px-4 py-3 text-small text-blaze-ink">
                 {t("share.hidden")}
-              </Chip>
+              </p>
             )}
             {url && (
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <Input
+                  {...field}
                   isReadOnly
                   className="sm:flex-1"
                   label={t("share.linkLabel")}
@@ -114,7 +111,7 @@ export default function SharePanel({ courseId }: { courseId: string }) {
                 />
                 <div className="flex gap-2">
                   <Button
-                    size="md"
+                    variant="bordered"
                     onPress={() =>
                       navigator.clipboard
                         .writeText(url)
@@ -133,7 +130,7 @@ export default function SharePanel({ courseId }: { courseId: string }) {
                     <Button
                       isDisabled={busy}
                       title={t("share.regenerateHint")}
-                      variant="flat"
+                      variant="bordered"
                       onPress={() =>
                         run(
                           api<SharingDto>(`/courses/${courseId}/share-token`, {

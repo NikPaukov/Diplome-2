@@ -1,3 +1,89 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Tokens the HeroUI theme has no slot for (the rest is in tailwind.config.js).
+ * Blaze amber marks and fills only; amber-toned text uses --st-blaze-text.
+ */
+:root {
+  --st-blaze: #e8a317;
+  --st-blaze-text: #7a5a00;
+  --st-blaze-tint: #fbf3dd;
+  --st-blaze-ink: #3d2f00;
+  --st-track: #e6ece7;
+  --st-ahead: #aeb9b1;
+  --st-learning: #8fa69b;
+  --st-hatch-a: #b4491f;
+  --st-hatch-b: #cf6a3f;
+  --st-code-bg: #14201c;
+  --st-code-fg: #e8efea;
+  --st-code-inline: #eef2ee;
+  --st-on-primary-muted: #d5e6df;
+}
+
+.dark {
+  --st-blaze: #e8a317;
+  --st-blaze-text: #e9b949;
+  --st-blaze-tint: #2e2610;
+  --st-blaze-ink: #f5e3b0;
+  --st-track: #23312c;
+  --st-ahead: #5a6b64;
+  --st-learning: #6e857b;
+  --st-hatch-a: #d0663b;
+  --st-hatch-b: #e88d62;
+  --st-code-bg: #08100d;
+  --st-code-fg: #e8efea;
+  --st-code-inline: #23312c;
+  --st-on-primary-muted: #164536;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading font-semibold tracking-[-0.015em];
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-focus;
+  }
+}
+
+@layer components {
+  /* Card surface: hairline, no shadow. */
+  .surface {
+    @apply rounded-large border border-divider bg-content1;
+  }
+}
+
+/*
+ * HeroUI renders sm/md buttons 32/40 px high; every control here is at least 44 px.
+ * Only HeroUI buttons (and anchors styled with `button()`) carry these classes together.
+ */
+button.tap-highlight-transparent.inline-flex,
+a.tap-highlight-transparent.inline-flex {
+  min-height: 2.75rem;
+}
+button.tap-highlight-transparent.inline-flex.px-0 {
+  min-width: 2.75rem;
+}
+
+/* The primary action darkens on hover instead of fading (HeroUI's default). */
+.bg-primary[data-hover="true"],
+a.bg-primary:hover {
+  opacity: 1;
+  background-color: hsl(var(--heroui-primary-700));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

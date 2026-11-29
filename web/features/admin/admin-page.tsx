@@ -44,7 +44,7 @@ export function AdminPage({
                 <li key={key}>
                   <NextLink
                     aria-current={key === section ? "page" : undefined}
-                    className={`block whitespace-nowrap border-b-2 px-3 py-2 text-sm ${
+                    className={`flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-small ${
                       key === section
                         ? "border-primary font-semibold text-foreground"
                         : "border-transparent text-default-500 hover:text-foreground"
@@ -134,7 +134,7 @@ export function Loading() {
 /** Horizontally scrollable table wrapper, so wide tables never widen the page. */
 export function TableBox({ children }: { children: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-large border border-divider">
+    <div className="overflow-x-auto rounded-large border border-divider bg-content1">
       <table className="w-full text-left text-sm [&_td]:px-3 [&_td]:py-2 [&_th]:whitespace-nowrap [&_th]:bg-default-100 [&_th]:px-3 [&_th]:py-2 [&_th]:font-medium [&_tr+tr]:border-t [&_tr+tr]:border-divider">
         {children}
       </table>

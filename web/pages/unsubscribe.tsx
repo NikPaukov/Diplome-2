@@ -1,4 +1,4 @@
-import { Button, Card, CardBody } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { useTranslation } from "next-i18next";
 import NextLink from "next/link";
 import { useRouter } from "next/router";
@@ -39,40 +39,41 @@ export default function UnsubscribePage() {
 
   return (
     <DefaultLayout title={t("title")}>
-      <Card className="mx-auto max-w-lg">
-        <CardBody className="flex flex-col gap-4 p-6">
-          <h1 className="text-xl font-semibold">{t("title")}</h1>
-          {state === "done" ? (
-            <>
-              <p role="status">{t("done")}</p>
-              <NextLink className="text-primary" href="/profile">
-                {t("profileLink")}
-              </NextLink>
-            </>
-          ) : !token || state === "invalid" ? (
-            <p className="text-danger" role="alert">
-              {t("invalid")}
-            </p>
-          ) : (
-            <>
-              <p>{t("question")}</p>
-              {state === "error" && (
-                <p className="text-danger" role="alert">
-                  {t("error")}
-                </p>
-              )}
-              <Button
-                className="self-start"
-                color="primary"
-                isLoading={state === "busy"}
-                onPress={confirm}
-              >
-                {t("confirm")}
-              </Button>
-            </>
-          )}
-        </CardBody>
-      </Card>
+      <div className="surface mx-auto flex max-w-lg flex-col gap-4 p-6 sm:p-8">
+        <h1 className="text-2xl tracking-[-0.02em]">{t("title")}</h1>
+        {state === "done" ? (
+          <>
+            <p role="status">{t("done")}</p>
+            <NextLink
+              className="inline-flex min-h-11 items-center self-start font-medium text-primary underline-offset-2 hover:underline"
+              href="/profile"
+            >
+              {t("profileLink")}
+            </NextLink>
+          </>
+        ) : !token || state === "invalid" ? (
+          <p className="text-danger-600" role="alert">
+            {t("invalid")}
+          </p>
+        ) : (
+          <>
+            <p>{t("question")}</p>
+            {state === "error" && (
+              <p className="text-danger-600" role="alert">
+                {t("error")}
+              </p>
+            )}
+            <Button
+              className="self-start font-semibold"
+              color="primary"
+              isLoading={state === "busy"}
+              onPress={confirm}
+            >
+              {t("confirm")}
+            </Button>
+          </>
+        )}
+      </div>
     </DefaultLayout>
   );
 }

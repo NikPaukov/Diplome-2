@@ -1,283 +1,202 @@
 const path = require("path");
 const { heroui } = require("@heroui/react");
 
-const themes ={
-  "themes": {
-    "light": {
-      "colors": {
-        "default": {
-          "50": "#f8f8f8",
-          "100": "#efefef",
-          "200": "#e5e5e5",
-          "300": "#dcdcdc",
-          "400": "#d2d2d2",
-          "500": "#817c7c",
-          "600": "#a6a6a6",
-          "700": "#838383",
-          "800": "#5f5f5f",
-          "900": "#3c3c3c",
-          "foreground": "#000",
-          "DEFAULT": "#c9c9c9"
-        },
-        "primary": {
-          "50": "#dfecff",
-          "100": "#b3d2ff",
-          "200": "#86b8ff",
-          "300": "#599eff",
-          "400": "#2d83ff",
-          "500": "#0069ff",
-          "600": "#0057d2",
-          "700": "#0044a6",
-          "800": "#003279",
-          "900": "#00204d",
-          "foreground": "#fff",
-          "DEFAULT": "#014bb6"
-        },
-        "secondary": {
-          "50": "#e8e6f3",
-          "100": "#c8c4e3",
-          "200": "#a7a1d3",
-          "300": "#877fc3",
-          "400": "#665cb2",
-          "500": "#463aa2",
-          "600": "#3a3086",
-          "700": "#2e2669",
-          "800": "#211c4d",
-          "900": "#151131",
-          "foreground": "#fff",
-          "DEFAULT": "#463aa2"
-        },
-        "success": {
-          "50": "#eff9f9",
-          "100": "#d9f1f1",
-          "200": "#c3e8e9",
-          "300": "#ade0e1",
-          "400": "#97d7d9",
-          "500": "#81cfd1",
-          "600": "#6aabac",
-          "700": "#548788",
-          "800": "#3d6263",
-          "900": "#273e3f",
-          "foreground": "#000",
-          "DEFAULT": "#81cfd1"
-        },
-        "warning": {
-          "50": "#fdfaf7",
-          "100": "#faf3eb",
-          "200": "#f7ecdf",
-          "300": "#f5e5d3",
-          "400": "#f2dec7",
-          "500": "#efd7bb",
-          "600": "#c5b19a",
-          "700": "#9b8c7a",
-          "800": "#726659",
-          "900": "#484138",
-          "foreground": "#000",
-          "DEFAULT": "#efd7bb"
-        },
-        "danger": {
-          "50": "#fcf1f1",
-          "100": "#f7dcdc",
-          "200": "#f3c8c8",
-          "300": "#eeb4b4",
-          "400": "#ea9f9f",
-          "500": "#e58b8b",
-          "600": "#bd7373",
-          "700": "#955a5a",
-          "800": "#6d4242",
-          "900": "#452a2a",
-          "foreground": "#ffffff",
-          "DEFAULT": "#d55353"
-        },
-        "background": "#e7e7ee",
-        "foreground": {
-          "50": "#e0dfe1",
-          "100": "#b4b3b8",
-          "200": "#88868e",
-          "300": "#5c5a64",
-          "400": "#302d3b",
-          "500": "#040111",
-          "600": "#03010e",
-          "700": "#03010b",
-          "800": "#020008",
-          "900": "#010005",
-          "foreground": "#fff",
-          "DEFAULT": "#040111"
-        },
-        "content1": {
-          "DEFAULT": "#dbdef1",
-          "hover":"#b8bbcb",
-          "foreground": "#000"
-        },
-        "content2": {
-          "DEFAULT": "#d9e9ff",
-          "foreground": "#000"
-        },
-        "content3": {
-          "DEFAULT": "#bfdaff",
-          "foreground": "#000"
-        },
-        "content4": {
-          "DEFAULT": "#a6cbff",
-          "foreground": "#000"
-        },
-        "focus": "#0069ff",
-        "overlay": "#000000",
-        "divider": "#111111"
-      }
-    },
-    "dark": {
-      "colors": {
-        "default": {
-          "50": "#0c0e11",
-          "100": "#13161b",
-          "200": "#1a1f24",
-          "300": "#21272e",
-          "400": "#282f38",
-          "500": "#828891",
-          "600": "#73787e",
-          "700": "#999ca0",
-          "800": "#bfc1c3",
-          "900": "#e4e5e6",
-          "foreground": "#fff",
-          "DEFAULT": "#282f38"
-        },
-        "primary": {
-          "50": "#00204d",
-          "100": "#003279",
-          "200": "#0044a6",
-          "300": "#0057d2",
-          "400": "#0069ff",
-          "500": "#2d83ff",
-          "600": "#599eff",
-          "700": "#86b8ff",
-          "800": "#b3d2ff",
-          "900": "#dfecff",
-          "foreground": "#fff",
-          "DEFAULT": "#0069ff"
-        },
-        "secondary": {
-          "50": "#151131",
-          "100": "#211c4d",
-          "200": "#2e2669",
-          "300": "#3a3086",
-          "400": "#463aa2",
-          "500": "#665cb2",
-          "600": "#877fc3",
-          "700": "#a7a1d3",
-          "800": "#c8c4e3",
-          "900": "#e8e6f3",
-          "foreground": "#fff",
-          "DEFAULT": "#463aa2"
-        },
-        "success": {
-          "50": "#273e3f",
-          "100": "#3d6263",
-          "200": "#548788",
-          "300": "#6aabac",
-          "400": "#81cfd1",
-          "500": "#97d7d9",
-          "600": "#ade0e1",
-          "700": "#c3e8e9",
-          "800": "#d9f1f1",
-          "900": "#eff9f9",
-          "foreground": "#000",
-          "DEFAULT": "#81cfd1"
-        },
-        "warning": {
-          "50": "#484138",
-          "100": "#726659",
-          "200": "#9b8c7a",
-          "300": "#c5b19a",
-          "400": "#efd7bb",
-          "500": "#f2dec7",
-          "600": "#f5e5d3",
-          "700": "#f7ecdf",
-          "800": "#faf3eb",
-          "900": "#fdfaf7",
-          "foreground": "#000",
-          "DEFAULT": "#efd7bb"
-        },
-        "danger": {
-          "50": "#452a2a",
-          "100": "#6d4242",
-          "200": "#955a5a",
-          "300": "#bd7373",
-          "400": "#e58b8b",
-          "500": "#ea9f9f",
-          "600": "#eeb4b4",
-          "700": "#f3c8c8",
-          "800": "#f7dcdc",
-          "900": "#fcf1f1",
-          "foreground": "#000",
-          "DEFAULT": "#d55353"
-        },
-        "background": "#1f1e2d",
-        "foreground": {
-          "50": "#46464d",
-          "100": "#6e6e79",
-          "200": "#9797a6",
-          "300": "#bfbfd2",
-          "400": "#e8e8ff",
-          "500": "#ececff",
-          "600": "#f0f0ff",
-          "700": "#f4f4ff",
-          "800": "#f8f8ff",
-          "900": "#fcfcff",
-          "foreground": "#000",
-          "DEFAULT": "#e8e8ff"
-        },
-        "content1": {
-          "DEFAULT": "#3a3856",
-          "hover":"#514e77",
-          "foreground": "#fff"
-        },
-        "content2": {
-          "DEFAULT": "#001533",
-          "foreground": "#fff"
-        },
-        "content3": {
-          "DEFAULT": "#001a40",
-          "foreground": "#fff"
-        },
-        "content4": {
-          "DEFAULT": "#00204d",
-          "foreground": "#fff"
-        },
-        "focus": "#0069ff",
-        "overlay": "#ffffff",
-        "divider": "#ffffff"
-      }
-    }
+// The palette lives here (HeroUI slots) and in styles/globals.css (tokens HeroUI has no slot for).
+// Light is the drawn theme; dark is derived: deep green-black ground, lifted pine, amber kept for marks.
+// HeroUI scales run 50 → 900 from the ground towards the ink, so in dark they run from dark to light.
+
+const pineLight = {
+  50: "#E7F1EE",
+  100: "#CFE3DC",
+  200: "#A3CBBE",
+  300: "#6FAE9B",
+  400: "#3A8C77",
+  500: "#1A735F",
+  600: "#0F5C4D",
+  700: "#0A4338",
+  800: "#073329",
+  900: "#04221B",
+};
+const pineDark = {
+  50: "#0F2621",
+  100: "#143A31",
+  200: "#1B5446",
+  300: "#2A7A64",
+  400: "#3F9F82",
+  500: "#5BBF9F",
+  600: "#6FCAAC",
+  700: "#7DD3B8",
+  800: "#A6E3CF",
+  900: "#D3F2E7",
+};
+
+const light = {
+  background: "#F3F6F2",
+  foreground: {
+    50: "#F7F9F7",
+    100: "#EEF2EE",
+    200: "#DCE3DD",
+    300: "#AEB9B1",
+    400: "#4C5B55",
+    500: "#4C5B55",
+    600: "#3E4B46",
+    700: "#2F3D38",
+    800: "#22302B",
+    900: "#14201C",
+    DEFAULT: "#14201C",
   },
-  "layout": {
-    "fontSize": {
-      "tiny": "0.75rem",
-      "small": "0.875rem",
-      "medium": "1rem",
-      "large": "1.125rem"
-    },
-    "lineHeight": {
-      "tiny": "1rem",
-      "small": "1.25rem",
-      "medium": "1.5rem",
-      "large": "1.75rem"
-    },
-    "radius": {
-      "small": "0.5rem",
-      "medium": "0.75rem",
-      "large": "0.875rem"
-    },
-    "borderWidth": {
-      "small": "1px",
-      "medium": "2px",
-      "large": "3px"
-    },
-    "disabledOpacity": "0.5",
-    "dividerWeight": "1",
-    "hoverOpacity": "0.9"
-  }
-}
+  content1: { DEFAULT: "#FFFFFF", foreground: "#14201C" },
+  content2: { DEFAULT: "#EEF2EE", foreground: "#14201C" },
+  content3: { DEFAULT: "#E6ECE7", foreground: "#14201C" },
+  content4: { DEFAULT: "#DCE3DD", foreground: "#14201C" },
+  default: {
+    50: "#F7F9F7",
+    100: "#EEF2EE",
+    200: "#DCE3DD",
+    300: "#C9D2CB",
+    400: "#7F8D86",
+    500: "#4C5B55",
+    600: "#3E4B46",
+    700: "#2F3D38",
+    800: "#22302B",
+    900: "#14201C",
+    DEFAULT: "#C9D2CB",
+    foreground: "#14201C",
+  },
+  primary: { ...pineLight, DEFAULT: "#0F5C4D", foreground: "#FFFFFF" },
+  // Neutral ink: badges that are neither state nor action.
+  secondary: {
+    50: "#EEF2EE",
+    100: "#DCE3DD",
+    200: "#C9D2CB",
+    300: "#AEB9B1",
+    400: "#7F8D86",
+    500: "#4C5B55",
+    600: "#3E4B46",
+    700: "#2F3D38",
+    800: "#22302B",
+    900: "#14201C",
+    DEFAULT: "#2F3D38",
+    foreground: "#FFFFFF",
+  },
+  success: { ...pineLight, DEFAULT: "#0F5C4D", foreground: "#FFFFFF" },
+  // Blaze amber: the DEFAULT is a fill; text uses 700 and darker.
+  warning: {
+    50: "#FBF3DD",
+    100: "#F6E6B8",
+    200: "#F0D48A",
+    300: "#EDC157",
+    400: "#E8A317",
+    500: "#8A6600",
+    600: "#7A5A00",
+    700: "#7A5A00",
+    800: "#5C4300",
+    900: "#3D2F00",
+    DEFAULT: "#E8A317",
+    foreground: "#14201C",
+  },
+  // Rust: below target and errors.
+  danger: {
+    50: "#FBEDE7",
+    100: "#F5D5C8",
+    200: "#EBB29C",
+    300: "#DE8B6B",
+    400: "#CF6A3F",
+    500: "#B4491F",
+    600: "#9A3B15",
+    700: "#7D2F10",
+    800: "#5E230C",
+    900: "#3F1708",
+    DEFAULT: "#B4491F",
+    foreground: "#FFFFFF",
+  },
+  focus: "#0F5C4D",
+  overlay: "#14201C",
+  divider: "#DCE3DD",
+};
+
+const dark = {
+  background: "#0E1714",
+  foreground: {
+    50: "#16211D",
+    100: "#1C2925",
+    200: "#2B3A35",
+    300: "#5A6B64",
+    400: "#A3B2AB",
+    500: "#A3B2AB",
+    600: "#BCC8C2",
+    700: "#D0DAD5",
+    800: "#DDE6E1",
+    900: "#E8EFEA",
+    DEFAULT: "#E8EFEA",
+  },
+  content1: { DEFAULT: "#16211D", foreground: "#E8EFEA" },
+  content2: { DEFAULT: "#1C2925", foreground: "#E8EFEA" },
+  content3: { DEFAULT: "#23312C", foreground: "#E8EFEA" },
+  content4: { DEFAULT: "#2B3A35", foreground: "#E8EFEA" },
+  default: {
+    50: "#121C19",
+    100: "#1C2925",
+    200: "#2B3A35",
+    300: "#3A4A44",
+    400: "#7F8F88",
+    500: "#A3B2AB",
+    600: "#BCC8C2",
+    700: "#D0DAD5",
+    800: "#DDE6E1",
+    900: "#E8EFEA",
+    DEFAULT: "#3A4A44",
+    foreground: "#E8EFEA",
+  },
+  primary: { ...pineDark, DEFAULT: "#5BBF9F", foreground: "#06201A" },
+  secondary: {
+    50: "#1C2925",
+    100: "#2B3A35",
+    200: "#3A4A44",
+    300: "#5A6B64",
+    400: "#7F8F88",
+    500: "#A3B2AB",
+    600: "#BCC8C2",
+    700: "#D0DAD5",
+    800: "#DDE6E1",
+    900: "#E8EFEA",
+    DEFAULT: "#D0DAD5",
+    foreground: "#0E1714",
+  },
+  success: { ...pineDark, DEFAULT: "#5BBF9F", foreground: "#06201A" },
+  warning: {
+    50: "#2E2610",
+    100: "#433614",
+    200: "#6A5217",
+    300: "#A57818",
+    400: "#E8A317",
+    500: "#E8A317",
+    600: "#E9B949",
+    700: "#F0C75E",
+    800: "#F5D88C",
+    900: "#F5E3B0",
+    DEFAULT: "#E8A317",
+    foreground: "#14201C",
+  },
+  danger: {
+    50: "#33170D",
+    100: "#4A2012",
+    200: "#6E2E18",
+    300: "#A2441F",
+    400: "#D0663B",
+    500: "#EC8A62",
+    600: "#F08A63",
+    700: "#F4A07E",
+    800: "#F8C0A8",
+    900: "#FBDDD0",
+    DEFAULT: "#EC8A62",
+    foreground: "#1A0A04",
+  },
+  focus: "#5BBF9F",
+  overlay: "#000000",
+  divider: "#2B3A35",
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -291,10 +210,62 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-sans)"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        heading: ["var(--font-heading)", "var(--font-sans)", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
+      colors: {
+        blaze: {
+          DEFAULT: "var(--st-blaze)",
+          text: "var(--st-blaze-text)",
+          tint: "var(--st-blaze-tint)",
+          ink: "var(--st-blaze-ink)",
+        },
+        track: "var(--st-track)",
+        ahead: "var(--st-ahead)",
+        learning: "var(--st-learning)",
+        code: {
+          DEFAULT: "var(--st-code-bg)",
+          fg: "var(--st-code-fg)",
+          inline: "var(--st-code-inline)",
+        },
+        "on-primary-muted": "var(--st-on-primary-muted)",
+      },
+      backgroundImage: {
+        hatch:
+          "repeating-linear-gradient(135deg, var(--st-hatch-a) 0 6px, var(--st-hatch-b) 6px 10px)",
+        "dash-x":
+          "repeating-linear-gradient(90deg, var(--st-ahead) 0 8px, transparent 8px 14px)",
+        "dash-y":
+          "repeating-linear-gradient(180deg, var(--st-ahead) 0 7px, transparent 7px 12px)",
+      },
+      maxWidth: { page: "70rem", prose: "66ch" },
     },
   },
   darkMode: "class",
-  plugins: [heroui(themes)],
+  plugins: [
+    heroui({
+      themes: { light: { colors: light }, dark: { colors: dark } },
+      layout: {
+        fontSize: {
+          tiny: "0.8125rem",
+          small: "0.875rem",
+          medium: "1rem",
+          large: "1.125rem",
+        },
+        lineHeight: {
+          tiny: "1.125rem",
+          small: "1.25rem",
+          medium: "1.5rem",
+          large: "1.75rem",
+        },
+        // Controls 8–10 px, cards 14 px.
+        radius: { small: "0.5rem", medium: "0.625rem", large: "0.875rem" },
+        borderWidth: { small: "1px", medium: "1px", large: "2px" },
+        disabledOpacity: "0.5",
+        dividerWeight: "1px",
+        hoverOpacity: "0.9",
+      },
+    }),
+  ],
 };

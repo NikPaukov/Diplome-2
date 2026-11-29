@@ -1,12 +1,12 @@
 import type { CourseDto, CreationDto, JobDto } from "@stezhka/shared";
 
 import { Button, Progress, Spinner } from "@heroui/react";
-import { AlertTriangleIcon, CheckCircle2Icon, CircleIcon } from "lucide-react";
 import { useTranslation } from "next-i18next";
 import { useCallback, useEffect, useState } from "react";
 
 import { showError } from "./errors";
 
+import { Trail } from "@/components/trail";
 import { useLiveJob } from "@/features/course-creation/job";
 import { api } from "@/lib/api";
 
@@ -101,36 +101,42 @@ export function GenerationPanel({
   return (
     <section
       aria-labelledby="generation-title"
-      className="flex flex-col gap-4 rounded-large bg-content2 p-4"
+      className="surface flex flex-col gap-5 p-5 sm:p-8"
     >
-      <h2 className="text-xl font-semibold" id="generation-title">
+      <h2 className="text-2xl" id="generation-title">
         {t("title")}
       </h2>
 
       {!live && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-default-600">{t("notStarted")}</p>
-          <Button color="primary" isLoading={busy} onPress={start}>
+          <p className="text-default-500">{t("notStarted")}</p>
+          <Button
+            className="font-semibold"
+            color="primary"
+            isLoading={busy}
+            onPress={start}
+          >
             {t("start")}
           </Button>
         </div>
       )}
 
       {running && (
-        <div aria-live="polite" className="flex flex-col gap-2" role="status">
-          <p className="text-default-600">{t("intro")}</p>
+        <div aria-live="polite" className="flex flex-col gap-3" role="status">
+          <p className="max-w-prose text-default-500">{t("intro")}</p>
           <Progress
             aria-label={t("title")}
+            classNames={{ track: "bg-track", indicator: "bg-blaze" }}
             size="sm"
             value={modules.length ? (done / modules.length) * 100 : 0}
           />
-          <p className="flex justify-between gap-2 text-small text-default-600">
+          <p className="flex justify-between gap-2 text-small text-default-500">
             <span>
               {live.status === "queued"
                 ? t("queued")
                 : t("modulesDone", { done, total: modules.length })}
             </span>
-            <span>
+            <span className="font-mono">
               {t("elapsed", {
                 m: Math.floor(seconds / 60),
                 s: seconds % 60,
@@ -138,14 +144,14 @@ export function GenerationPanel({
             </span>
           </p>
           {reconnecting && (
-            <p className="text-small text-warning-600">{t("reconnecting")}</p>
+            <p className="text-small text-blaze-text">{t("reconnecting")}</p>
           )}
         </div>
       )}
 
       {live?.status === "stopped" && (
         <div
-          className="rounded-medium bg-warning-50 p-3 text-warning-800"
+          className="rounded-large bg-blaze-tint px-5 py-4 text-blaze-ink"
           role="alert"
         >
           {t("stopped")} {studyable && t("studyMeanwhile")}
@@ -154,17 +160,16 @@ export function GenerationPanel({
 
       {live?.status === "failed" && (
         <div
-          className="flex flex-col gap-3 rounded-medium bg-danger-50 p-3 text-danger-700 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-large bg-danger-50 p-4 text-danger-700 sm:flex-row sm:items-center sm:justify-between"
           role="alert"
         >
           <p>
             {t("failed")} {studyable && t("studyMeanwhile")}
           </p>
           <Button
-            className="shrink-0"
-            color="danger"
+            className="shrink-0 border-danger-600 bg-content1 text-danger-600"
             isLoading={busy}
-            variant="flat"
+            variant="bordered"
             onPress={start}
           >
             {t("retry")}
@@ -173,50 +178,31 @@ export function GenerationPanel({
       )}
 
       {live && (
-        <ol className="flex flex-col gap-2">
-          {modules.map((m, i) => {
+        <Trail
+          vertical
+          label={t("title")}
+          steps={modules.map((m, i) => {
             const { state, stage } = moduleState(live, m.id);
-            const halted = state === "active" && !running;
 
-            return (
-              <li key={m.id} className="flex items-start gap-2">
-                {state === "done" ? (
-                  <CheckCircle2Icon
-                    aria-hidden
-                    className="mt-0.5 shrink-0 text-success"
-                    size={18}
-                  />
-                ) : halted ? (
-                  <AlertTriangleIcon
-                    aria-hidden
-                    className="mt-0.5 shrink-0 text-warning"
-                    size={18}
-                  />
-                ) : state === "active" ? (
-                  <Spinner className="shrink-0" size="sm" />
-                ) : (
-                  <CircleIcon
-                    aria-hidden
-                    className="mt-0.5 shrink-0 text-default-300"
-                    size={18}
-                  />
-                )}
-                <span className="min-w-0">
-                  <span
-                    className={state === "pending" ? "text-default-500" : ""}
-                  >
-                    {i + 1}. {m.title}
-                  </span>
-                  <span className="block text-small text-default-500">
-                    {state === "active"
-                      ? t(`stages.${stage}`)
-                      : t(`moduleState.${state}`)}
-                  </span>
+            return {
+              key: m.id,
+              state:
+                state === "done"
+                  ? "done"
+                  : state === "active"
+                    ? "current"
+                    : "ahead",
+              label: `${i + 1}. ${m.title}`,
+              children: (
+                <span className="text-small text-default-500">
+                  {state === "active"
+                    ? t(`stages.${stage}`)
+                    : t(`moduleState.${state}`)}
                 </span>
-              </li>
-            );
+              ),
+            };
           })}
-        </ol>
+        />
       )}
     </section>
   );

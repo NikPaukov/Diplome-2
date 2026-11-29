@@ -31,6 +31,7 @@ const TYPES = [
   "content",
   "remediation",
   "regenerate",
+  "explain",
 ];
 const COLOR = {
   queued: "default",
@@ -142,7 +143,7 @@ function Jobs() {
                       </p>
                     </td>
                     <td
-                      className={`whitespace-nowrap ${job.cost >= job.costLimit ? "text-warning" : ""}`}
+                      className={`whitespace-nowrap ${job.cost >= job.costLimit ? "text-warning-700" : ""}`}
                     >
                       {f.usd(job.cost)} / {f.usd(job.costLimit)}
                     </td>

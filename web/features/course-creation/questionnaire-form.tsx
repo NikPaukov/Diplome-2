@@ -15,6 +15,8 @@ import {
 import { useTranslation } from "next-i18next";
 import { FormEvent, useState } from "react";
 
+import { field, radio } from "@/components/field";
+
 type Field = keyof Questionnaire;
 type Values = Omit<Questionnaire, "hoursPerWeek" | "weeks"> & {
   // Kept as typed text so an emptied field shows an error instead of 0.
@@ -88,6 +90,7 @@ export function QuestionnaireForm({
   return (
     <form noValidate className="flex flex-col gap-5" onSubmit={submit}>
       <Input
+        {...field}
         isRequired
         description={t("form.topicHint")}
         errorMessage={error("topic")}
@@ -99,6 +102,7 @@ export function QuestionnaireForm({
         onValueChange={set("topic")}
       />
       <Textarea
+        {...field}
         isRequired
         description={t("form.goalHint")}
         errorMessage={error("goal")}
@@ -120,13 +124,14 @@ export function QuestionnaireForm({
         onValueChange={(v) => set("level")(v as Level)}
       >
         {(["beginner", "intermediate", "advanced"] as const).map((level) => (
-          <Radio key={level} value={level}>
+          <Radio key={level} classNames={radio} value={level}>
             {t(`form.levels.${level}`)}
           </Radio>
         ))}
       </RadioGroup>
       <div className="grid grid-cols-2 gap-4">
         <Input
+          {...field}
           isRequired
           errorMessage={error("hoursPerWeek")}
           inputMode="numeric"
@@ -139,6 +144,7 @@ export function QuestionnaireForm({
           onValueChange={set("hoursPerWeek")}
         />
         <Input
+          {...field}
           isRequired
           errorMessage={error("weeks")}
           inputMode="numeric"
@@ -175,14 +181,18 @@ export function QuestionnaireForm({
         value={values.language}
         onValueChange={(v) => set("language")(v as Language)}
       >
-        <Radio value="uk">{t("common:languages.uk")}</Radio>
-        <Radio value="en">{t("common:languages.en")}</Radio>
+        <Radio classNames={radio} value="uk">
+          {t("common:languages.uk")}
+        </Radio>
+        <Radio classNames={radio} value="en">
+          {t("common:languages.en")}
+        </Radio>
       </RadioGroup>
       {locked.length > 0 && (
         <p className="text-small text-default-500">{t("form.lockedHint")}</p>
       )}
       <Button
-        className="self-end"
+        className="h-12 self-end px-6 text-medium font-semibold"
         color="primary"
         isLoading={busy}
         type="submit"

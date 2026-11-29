@@ -10,12 +10,16 @@
     "myCourses": "My courses",
     "account": "Account",
     "language": "Change language",
-    "theme": "Change theme"
+    "theme": "Change theme",
+    "main": "Main navigation"
   },
   "languages": {
     "uk": "Українська",
     "en": "English",
-    "short": { "uk": "УКР", "en": "EN" }
+    "short": {
+      "uk": "УКР",
+      "en": "EN"
+    }
   },
   "courseStatus": {
     "draft": "Questionnaire",
@@ -42,5 +46,12 @@
     "validation_error": "Invalid data",
     "rate_limited": "Attempt limit reached",
     "noAccount": "Could not load your account. Try reloading the page."
+  },
+  "percent": "{{n}}%",
+  "trail": {
+    "summary": "{{done}} of {{total}} done",
+    "done": "done",
+    "current": "you are here",
+    "ahead": "ahead"
   }
 }

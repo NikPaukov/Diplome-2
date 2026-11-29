@@ -112,13 +112,18 @@ export function JobStatus({
     );
 
     return (
-      <div aria-live="polite" className="flex flex-col gap-2" role="status">
+      <div
+        aria-live="polite"
+        className="surface flex flex-col gap-3 p-5"
+        role="status"
+      >
         <Progress
           isIndeterminate
           aria-label={step ? t(`job.steps.${step}`) : t("job.running")}
+          classNames={{ track: "bg-track" }}
           size="sm"
         />
-        <p className="flex justify-between gap-2 text-small text-default-600">
+        <p className="flex justify-between gap-2 text-small text-default-500">
           <span>
             {job.status === "queued"
               ? t("job.queued")
@@ -126,10 +131,10 @@ export function JobStatus({
                 ? t(`job.steps.${step}`)
                 : t("job.running")}
           </span>
-          <span>{t("job.elapsed", { s: seconds })}</span>
+          <span className="font-mono">{t("job.elapsed", { s: seconds })}</span>
         </p>
         {reconnecting && (
-          <p className="text-small text-warning-600">{t("job.reconnecting")}</p>
+          <p className="text-small text-blaze-text">{t("job.reconnecting")}</p>
         )}
       </div>
     );
@@ -138,16 +143,15 @@ export function JobStatus({
   if (job.status === "failed" || job.status === "stopped")
     return (
       <div
-        className="flex flex-col gap-3 rounded-medium bg-danger-50 p-3 text-danger-700 sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-3 rounded-large bg-danger-50 p-4 text-danger-700 sm:flex-row sm:items-center sm:justify-between"
         role="alert"
       >
         <p>{t(job.status === "failed" ? "job.failed" : "job.stopped")}</p>
         {job.status === "failed" && (
           <Button
-            className="shrink-0"
-            color="danger"
+            className="shrink-0 border-danger-600 bg-content1 text-danger-600"
             isLoading={retrying}
-            variant="flat"
+            variant="bordered"
             onPress={retry}
           >
             {t("job.retry")}

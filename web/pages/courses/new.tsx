@@ -1,14 +1,15 @@
 import type { CreationDto } from "@stezhka/shared";
 
-import { Card, CardBody } from "@heroui/react";
 import { useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
 
+import { PageHeader } from "@/components/page-header";
 import { showError } from "@/features/course-creation/job";
 import {
   EMPTY_QUESTIONNAIRE,
   QuestionnaireForm,
 } from "@/features/course-creation/questionnaire-form";
+import { StageTrail } from "@/features/course-creation/wizard";
 import { useUser } from "@/context/user";
 import DefaultLayout from "@/layouts/default";
 import { api } from "@/lib/api";
@@ -23,10 +24,10 @@ export default function NewCoursePage() {
 
   return (
     <DefaultLayout requireUser title={t("newTitle")}>
-      <Card className="mx-auto max-w-2xl">
-        <CardBody className="flex flex-col gap-4 p-4 sm:p-6">
-          <h1 className="text-2xl font-bold">{t("newTitle")}</h1>
-          <p className="text-default-600">{t("newIntro")}</p>
+      <div className="flex flex-col gap-8">
+        <PageHeader lede={t("newIntro")} title={t("newTitle")} />
+        <StageTrail status="draft" />
+        <div className="surface max-w-2xl p-5 sm:p-8">
           <QuestionnaireForm
             initial={{
               ...EMPTY_QUESTIONNAIRE,
@@ -47,8 +48,8 @@ export default function NewCoursePage() {
               }
             }}
           />
-        </CardBody>
-      </Card>
+        </div>
+      </div>
     </DefaultLayout>
   );
 }

@@ -17,6 +17,7 @@ function App({ Component, pageProps }: AppProps) {
     <HeroUIProvider
       locale={router.locale === "en" ? "en-US" : "uk-UA"}
       navigate={router.push}
+      reducedMotion="user"
     >
       <ThemeProvider attribute="class" defaultTheme="system">
         <ToastProvider placement="top-center" />

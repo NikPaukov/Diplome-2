@@ -1,36 +1,42 @@
-import {
-  button,
-  Button,
-  Card,
-  CardBody,
-  Chip,
-  Pagination,
-  Progress,
-  Spinner,
-} from "@heroui/react";
-import { BookOpenIcon } from "lucide-react";
+import { button, Button, Pagination, Spinner } from "@heroui/react";
+import { ArrowRightIcon, BookOpenIcon, PlusIcon } from "lucide-react";
 import { useTranslation } from "next-i18next";
 import NextLink from "next/link";
 import { useEffect, useState } from "react";
 
+import { Eyebrow } from "@/components/eyebrow";
+import { PageHeader } from "@/components/page-header";
+import { Trail, TrailStep } from "@/components/trail";
 import { useUser } from "@/context/user";
 import { isCreationStatus } from "@/features/course-creation/stages";
 import DefaultLayout from "@/layouts/default";
 import { api } from "@/lib/api";
 import { loginHref } from "@/lib/auth";
 import { withI18n } from "@/lib/i18n";
-import { CourseListItem, CourseStatus, Paginated } from "@/types/api";
+import { CourseListItem, Paginated } from "@/types/api";
 
 export const getStaticProps = withI18n("home");
 
 const LIMIT = 12;
-const STATUS_COLOR: Partial<
-  Record<CourseStatus, "success" | "danger" | "warning">
-> = {
-  ready: "success",
-  failed: "danger",
-  generating: "warning",
-};
+const pct = (v: number) => Math.round(v * 100);
+const courseHref = (course: CourseListItem) =>
+  `/courses/${course.id}${isCreationStatus(course.status) ? "/create" : ""}`;
+
+/** Modules as trail steps: finished or skipped ones are behind, the first open one is the current. */
+function routeSteps(route: CourseListItem["route"]): TrailStep[] {
+  const current = route.findIndex((m) => m.status === "open");
+
+  return route.map((m, i) => ({
+    key: String(i),
+    label: m.title,
+    state:
+      m.status === "completed" || m.status === "skipped"
+        ? "done"
+        : i === current
+          ? "current"
+          : "ahead",
+  }));
+}
 
 export default function HomePage() {
   const { user, loading } = useUser();
@@ -55,28 +61,34 @@ function Landing() {
   const steps = t("landing.steps", { returnObjects: true }) as string[];
 
   return (
-    <section className="mx-auto flex max-w-2xl flex-col items-center gap-6 py-8 text-center sm:py-16">
-      <h1 className="text-3xl font-bold sm:text-5xl">{t("landing.title")}</h1>
-      <p className="text-lg text-default-600">{t("landing.subtitle")}</p>
-      <ol className="flex w-full flex-col gap-3 text-left sm:flex-row">
+    <section className="flex flex-col gap-12 py-2 sm:py-10">
+      <div className="flex max-w-3xl flex-col items-start gap-5">
+        <h1 className="text-[2.5rem] leading-[1.05] tracking-[-0.02em] sm:text-[3.5rem]">
+          {t("landing.title")}
+        </h1>
+        <p className="max-w-prose text-lg text-default-500">
+          {t("landing.subtitle")}
+        </p>
+        <a
+          className={button({
+            color: "primary",
+            className: "mt-2 h-12 px-6 text-medium font-semibold",
+          })}
+          href={loginHref("/")}
+        >
+          {t("landing.signIn")}
+        </a>
+      </div>
+      <ol className="grid gap-4 sm:grid-cols-3">
         {steps.map((step, i) => (
-          <li
-            key={step}
-            className="flex-1 rounded-large bg-content1 p-4 shadow-small"
-          >
-            <span className="mb-1 block text-2xl font-bold text-primary">
-              {i + 1}
+          <li key={step} className="surface flex flex-col gap-3 p-6">
+            <span className="font-mono text-[0.9375rem] font-medium text-default-500">
+              {String(i + 1).padStart(2, "0")}
             </span>
             {step}
           </li>
         ))}
       </ol>
-      <a
-        className={button({ color: "primary", size: "lg" })}
-        href={loginHref("/")}
-      >
-        {t("landing.signIn")}
-      </a>
     </section>
   );
 }
@@ -101,17 +113,32 @@ function MyCourses() {
   }, [page]);
 
   const createButton = (
-    <Button as={NextLink} color="primary" href="/courses/new">
+    <Button
+      as={NextLink}
+      className="h-12 px-5 text-medium font-semibold"
+      color="primary"
+      href="/courses/new"
+      startContent={<PlusIcon aria-hidden size={18} strokeWidth={2.2} />}
+    >
       {t("courses.create")}
     </Button>
   );
+  const loaded = data !== null && data !== "error";
+  // The list has no activity dates: the newest ready course that is not finished stands in for "the one in progress".
+  const featured =
+    loaded && page === 1
+      ? (data.items.find((c) => c.status === "ready" && c.progress < 1) ??
+        data.items.find((c) => c.status === "ready"))
+      : undefined;
+  const others = loaded ? data.items.filter((c) => c !== featured) : [];
 
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold sm:text-3xl">{t("courses.title")}</h1>
-        {data !== null && data !== "error" && data.total > 0 && createButton}
-      </div>
+    <section className="flex flex-col gap-10">
+      <PageHeader
+        action={loaded && data.total > 0 ? createButton : undefined}
+        lede={loaded && data.total > 0 ? t("courses.lede") : undefined}
+        title={t("courses.title")}
+      />
 
       {data === null && (
         <div className="flex justify-center py-16">
@@ -125,70 +152,168 @@ function MyCourses() {
         </p>
       )}
 
-      {data !== null && data !== "error" && data.total === 0 && (
-        <div className="flex flex-col items-center gap-4 rounded-large border-2 border-dashed border-default-200 px-4 py-16 text-center">
-          <BookOpenIcon className="text-default-400" size={48} />
-          <h2 className="text-xl font-semibold">{t("courses.emptyTitle")}</h2>
+      {loaded && data.total === 0 && (
+        <div className="flex flex-col items-center gap-4 rounded-large border border-dashed border-default-300 px-4 py-16 text-center">
+          <BookOpenIcon aria-hidden className="text-default-400" size={40} />
+          <h2 className="text-xl">{t("courses.emptyTitle")}</h2>
           <p className="max-w-md text-default-500">{t("courses.emptyText")}</p>
           {createButton}
         </div>
       )}
 
-      {data !== null && data !== "error" && data.total > 0 && (
-        <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data.items.map((course) => (
-              <Card
+      {featured && <FeaturedCourse course={featured} />}
+
+      {others.length > 0 && (
+        <section className="flex flex-col gap-4">
+          {featured && <h2 className="text-xl">{t("courses.others")}</h2>}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {others.map((course) => (
+              <CourseCard
                 key={course.id}
-                isPressable
-                as={NextLink}
-                className="h-full"
-                href={`/courses/${course.id}${isCreationStatus(course.status) ? "/create" : ""}`}
-              >
-                <CardBody className="flex flex-col gap-3">
-                  <h2 className="line-clamp-2 text-lg font-semibold">
-                    {course.title}
-                  </h2>
-                  <div className="flex flex-wrap gap-2">
-                    <Chip
-                      color={STATUS_COLOR[course.status] ?? "default"}
-                      size="sm"
-                      variant="flat"
-                    >
-                      {t(`common:courseStatus.${course.status}`)}
-                    </Chip>
-                    <Chip size="sm" variant="bordered">
-                      {t(`common:languages.${course.language}`)}
-                    </Chip>
-                    {course.copied && (
-                      <Chip color="secondary" size="sm" variant="flat">
-                        {t("courses.copied")}
-                      </Chip>
-                    )}
-                  </div>
-                  {course.status === "ready" && (
-                    <Progress
-                      showValueLabel
-                      className="mt-auto"
-                      label={t("courses.progress")}
-                      size="sm"
-                      value={Math.round(course.progress * 100)}
-                    />
-                  )}
-                </CardBody>
-              </Card>
+                course={course}
+                heading={featured ? "h3" : "h2"}
+              />
             ))}
           </div>
-          {data.total > LIMIT && (
-            <Pagination
-              className="self-center"
-              page={page}
-              total={Math.ceil(data.total / LIMIT)}
-              onChange={setPage}
-            />
-          )}
-        </>
+        </section>
+      )}
+
+      {loaded && data.total > LIMIT && (
+        <Pagination
+          className="self-center"
+          page={page}
+          total={Math.ceil(data.total / LIMIT)}
+          onChange={setPage}
+        />
       )}
     </section>
+  );
+}
+
+function FeaturedCourse({ course }: { course: CourseListItem }) {
+  const { t } = useTranslation(["home", "common"]);
+  const steps = routeSteps(course.route);
+  const current = steps.findIndex((s) => s.state === "current");
+
+  return (
+    <section
+      aria-labelledby={`featured-${course.id}`}
+      className="surface flex flex-col gap-7 rounded-2xl p-5 sm:p-8"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-6">
+        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-2">
+          <Eyebrow>
+            {current >= 0
+              ? t("courses.youAreHere", {
+                  n: current + 1,
+                  total: steps.length,
+                })
+              : t("courses.routeDone")}
+          </Eyebrow>
+          <h2
+            className="break-words text-[1.625rem] leading-[1.15] sm:text-[1.875rem]"
+            id={`featured-${course.id}`}
+          >
+            {course.title}
+          </h2>
+          {current >= 0 && (
+            <p className="text-default-500">
+              {t("courses.next", { title: course.route[current].title })}
+            </p>
+          )}
+        </div>
+        <NextLink
+          className="inline-flex min-h-12 items-center gap-2.5 rounded-medium bg-foreground px-5 font-semibold text-background hover:bg-default-800"
+          href={courseHref(course)}
+        >
+          {t("courses.continue")}
+          <ArrowRightIcon aria-hidden size={18} strokeWidth={2.2} />
+        </NextLink>
+      </div>
+
+      {steps.length > 0 && (
+        <Trail
+          label={t("courses.routeLabel", { title: course.title })}
+          steps={steps}
+        />
+      )}
+
+      <p className="flex flex-wrap gap-x-8 gap-y-2 border-t border-divider pt-5 text-[0.9375rem] text-default-500">
+        <span>{t("courses.progressValue", { n: pct(course.progress) })}</span>
+        <span>{t("courses.target", { n: pct(course.targetMastery) })}</span>
+        <span>{t("courses.topics", { count: course.topics.length })}</span>
+        <span>{t(`common:languages.${course.language}`)}</span>
+      </p>
+    </section>
+  );
+}
+
+const EYEBROW_COLOR: Partial<Record<CourseListItem["status"], string>> = {
+  approved: "text-primary",
+  generating: "text-blaze-text",
+  failed: "text-danger-600",
+};
+
+function CourseCard({
+  course,
+  heading: Heading,
+}: {
+  course: CourseListItem;
+  heading: "h2" | "h3";
+}) {
+  const { t } = useTranslation(["home", "common"]);
+  const status = t(`common:courseStatus.${course.status}`);
+  const done = routeSteps(course.route).filter(
+    (s) => s.state === "done",
+  ).length;
+
+  return (
+    <NextLink
+      className="surface flex h-full flex-col gap-3.5 p-6 text-foreground transition-colors hover:border-default-400"
+      href={courseHref(course)}
+    >
+      <Eyebrow className={EYEBROW_COLOR[course.status] ?? "text-default-500"}>
+        {course.status === "ready"
+          ? [
+              course.copied && t("courses.copied"),
+              t("courses.modulesDone", { done, total: course.route.length }),
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : isCreationStatus(course.status) && course.status !== "approved"
+            ? t("courses.creating", { stage: status })
+            : status}
+      </Eyebrow>
+      <Heading className="break-words text-xl leading-tight">
+        {course.title}
+      </Heading>
+      {course.status === "ready" && (
+        <span aria-hidden className="block h-1.5 rounded-full bg-track">
+          <span
+            className="block h-1.5 rounded-full bg-primary"
+            style={{ width: `${pct(course.progress)}%` }}
+          />
+        </span>
+      )}
+      <span className="text-[0.9375rem] text-default-500">
+        {course.status === "ready"
+          ? t("courses.progressValue", { n: pct(course.progress) })
+          : course.status === "approved"
+            ? t("courses.approvedText", { count: course.route.length })
+            : course.status === "generating"
+              ? t("courses.generatingText")
+              : course.status === "failed"
+                ? t("courses.failedText")
+                : t("courses.creationText")}
+      </span>
+      <span className="mt-auto flex flex-wrap items-center justify-between gap-2 text-small text-default-500">
+        {t(`common:languages.${course.language}`)}
+        {course.status === "approved" && (
+          <span className="font-semibold text-primary">
+            {t("courses.generateCta")} →
+          </span>
+        )}
+      </span>
+    </NextLink>
   );
 }

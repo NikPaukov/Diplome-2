@@ -2,8 +2,6 @@ import {
   addToast,
   Avatar,
   Button,
-  Card,
-  CardBody,
   Input,
   Select,
   SelectItem,
@@ -12,6 +10,7 @@ import {
 import { useTranslation } from "next-i18next";
 import { FormEvent, useState } from "react";
 
+import { field, selectField } from "@/components/field";
 import { useUser } from "@/context/user";
 import DefaultLayout from "@/layouts/default";
 import { logout } from "@/lib/auth";
@@ -55,66 +54,65 @@ function ProfileForm({ user }: { user: UserDto }) {
   };
 
   return (
-    <Card className="mx-auto max-w-xl">
-      <CardBody className="p-4 sm:p-6">
-        <form className="flex flex-col gap-5" onSubmit={save}>
-          <div className="flex items-center gap-4">
-            <Avatar
-              className="h-16 w-16 shrink-0"
-              name={user.name || user.email}
-              src={user.picture}
-            />
-            <div className="min-w-0">
-              <h1 className="truncate text-xl font-semibold">
-                {user.name || user.email}
-              </h1>
-              <p className="truncate text-default-500">{user.email}</p>
-            </div>
-          </div>
-          <Input
-            isRequired
-            label={t("name")}
-            maxLength={100}
-            value={name}
-            onValueChange={setName}
+    <div className="surface mx-auto max-w-xl p-5 sm:p-8">
+      <form className="flex flex-col gap-5" onSubmit={save}>
+        <div className="flex items-center gap-4">
+          <Avatar
+            className="h-16 w-16 shrink-0 bg-primary font-heading text-xl font-semibold text-primary-foreground"
+            name={user.name || user.email}
+            src={user.picture}
           />
-          <Select
-            disallowEmptySelection
-            label={t("language")}
-            selectedKeys={[language]}
-            onSelectionChange={(keys) =>
-              setLanguage(keys.currentKey as Language)
-            }
-          >
-            <SelectItem key="uk">{t("common:languages.uk")}</SelectItem>
-            <SelectItem key="en">{t("common:languages.en")}</SelectItem>
-          </Select>
-          <Switch
-            isSelected={emailNotifications}
-            onValueChange={setEmailNotifications}
-          >
-            <div className="flex flex-col">
-              <span>{t("notifications")}</span>
-              <span className="text-small text-default-500">
-                {t("notificationsHint")}
-              </span>
-            </div>
-          </Switch>
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
-            <Button color="danger" variant="light" onPress={logout}>
-              {t("common:nav.signOut")}
-            </Button>
-            <Button
-              color="primary"
-              isDisabled={!name.trim()}
-              isLoading={saving}
-              type="submit"
-            >
-              {t("save")}
-            </Button>
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl tracking-[-0.02em]">
+              {user.name || user.email}
+            </h1>
+            <p className="truncate text-default-500">{user.email}</p>
           </div>
-        </form>
-      </CardBody>
-    </Card>
+        </div>
+        <Input
+          {...field}
+          isRequired
+          label={t("name")}
+          maxLength={100}
+          value={name}
+          onValueChange={setName}
+        />
+        <Select
+          {...selectField}
+          disallowEmptySelection
+          label={t("language")}
+          selectedKeys={[language]}
+          onSelectionChange={(keys) => setLanguage(keys.currentKey as Language)}
+        >
+          <SelectItem key="uk">{t("common:languages.uk")}</SelectItem>
+          <SelectItem key="en">{t("common:languages.en")}</SelectItem>
+        </Select>
+        <Switch
+          isSelected={emailNotifications}
+          onValueChange={setEmailNotifications}
+        >
+          <div className="flex flex-col">
+            <span>{t("notifications")}</span>
+            <span className="text-small text-default-500">
+              {t("notificationsHint")}
+            </span>
+          </div>
+        </Switch>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+          <Button color="danger" variant="light" onPress={logout}>
+            {t("common:nav.signOut")}
+          </Button>
+          <Button
+            className="font-semibold"
+            color="primary"
+            isDisabled={!name.trim()}
+            isLoading={saving}
+            type="submit"
+          >
+            {t("save")}
+          </Button>
+        </div>
+      </form>
+    </div>
   );
 }

@@ -7,6 +7,8 @@ import { FormEvent, useState } from "react";
 import { JobStatus } from "./job";
 import { type Act } from "./syllabus-step";
 
+import { radio } from "@/components/field";
+
 const DONT_KNOW = "-";
 
 /** UC-4: start or skip the test, wait for the questions, answer them. */
@@ -45,7 +47,7 @@ export function DiagnosticStep({
     <Button
       isDisabled={!!busy && busy !== "skip"}
       isLoading={busy === "skip"}
-      variant="flat"
+      variant="bordered"
       onPress={() => run("skip", () => act(`${base}/skip`))}
     >
       {t("diagnostic.skip")}
@@ -57,15 +59,17 @@ export function DiagnosticStep({
 
     return (
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold">{t("diagnostic.title")}</h2>
-        <p className="text-default-600">
+        <h2 className="text-[1.75rem] leading-tight tracking-[-0.02em] sm:text-[2.125rem]">
+          {t("diagnostic.title")}
+        </h2>
+        <p className="max-w-prose text-default-500">
           {t("diagnostic.intro", { n: state.course.topics.length * 2 })}
         </p>
         {job && (
           <JobStatus job={job} reconnecting={reconnecting} onRetried={reload} />
         )}
         {job?.status === "failed" && (
-          <p className="text-small text-default-600">
+          <p className="text-small text-default-500">
             {t("diagnostic.failedSkip")}
           </p>
         )}
@@ -73,6 +77,7 @@ export function DiagnosticStep({
           {skipButton}
           {!generating && (
             <Button
+              className="font-semibold"
               color="primary"
               isDisabled={!!busy}
               isLoading={busy === "start"}
@@ -107,15 +112,18 @@ export function DiagnosticStep({
 
   return (
     <form className="flex flex-col gap-6" onSubmit={submit}>
-      <h2 className="text-xl font-semibold">{t("diagnostic.title")}</h2>
-      <ol className="flex flex-col gap-6">
+      <h2 className="text-[1.75rem] leading-tight tracking-[-0.02em] sm:text-[2.125rem]">
+        {t("diagnostic.title")}
+      </h2>
+      <ol className="flex flex-col gap-4">
         {questions.map((q, i) => (
-          <li key={q.id}>
+          <li key={q.id} className="surface p-5 sm:p-6">
             <RadioGroup
+              classNames={{ description: "text-default-500" }}
               description={topicTitle(q.topic)}
               label={
-                <span className="flex flex-col gap-1">
-                  <span className="text-tiny uppercase text-default-500">
+                <span className="flex flex-col gap-1.5">
+                  <span className="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.06em] text-default-500">
                     {t("diagnostic.question", {
                       n: i + 1,
                       total: questions.length,
@@ -130,11 +138,11 @@ export function DiagnosticStep({
               onValueChange={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))}
             >
               {q.options.map((option, k) => (
-                <Radio key={k} value={String(k)}>
+                <Radio key={k} classNames={radio} value={String(k)}>
                   {option}
                 </Radio>
               ))}
-              <Radio value={DONT_KNOW}>
+              <Radio classNames={radio} value={DONT_KNOW}>
                 <span className="text-default-500">
                   {t("diagnostic.dontKnow")}
                 </span>
@@ -149,6 +157,7 @@ export function DiagnosticStep({
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         {skipButton}
         <Button
+          className="font-semibold"
           color="primary"
           isDisabled={!!busy}
           isLoading={busy === "submit"}

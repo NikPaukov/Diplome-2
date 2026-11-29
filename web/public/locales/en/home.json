@@ -11,11 +11,30 @@
   },
   "courses": {
     "title": "My courses",
-    "create": "Create course",
+    "create": "New course",
     "emptyTitle": "You have no courses yet",
     "emptyText": "Describe what you want to learn and we will generate a course for you.",
     "loadFailed": "Could not load your courses.",
     "copied": "From catalogue",
-    "progress": "Progress"
+    "progress": "Progress",
+    "lede": "Pick up where you left off, or plot a new route.",
+    "others": "Other courses",
+    "youAreHere": "You are here · module {{n}} of {{total}}",
+    "routeDone": "Route complete",
+    "next": "Next: the module “{{title}}”",
+    "continue": "Continue",
+    "routeLabel": "Route of the course “{{title}}”",
+    "progressValue": "{{n}}% done",
+    "target": "Target mastery {{n}}%",
+    "topics_one": "{{count}} sub-topic",
+    "topics_other": "{{count}} sub-topics",
+    "modulesDone": "{{done}} of {{total}} modules",
+    "creating": "Creating · {{stage}}",
+    "creationText": "Continue creating from the same step.",
+    "approvedText_one": "{{count}} module. The content is still to be generated.",
+    "approvedText_other": "{{count}} modules. The content is still to be generated.",
+    "generateCta": "Generate the course",
+    "generatingText": "Writing lectures and exercises module by module.",
+    "failedText": "Open the course to retry the generation."
   }
 }

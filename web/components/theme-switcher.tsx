@@ -12,13 +12,12 @@ export function ThemeSwitcher() {
     <Button
       isIconOnly
       aria-label={t("nav.theme")}
-      size="sm"
-      variant="light"
+      variant="bordered"
       onPress={() => setTheme(dark ? "light" : "dark")}
     >
       {/* Both icons are rendered and toggled by the `dark` class, so SSR and the first client render match. */}
-      <MoonIcon className="hidden dark:block" size={18} />
-      <SunIcon className="dark:hidden" size={18} />
+      <MoonIcon aria-hidden className="hidden dark:block" size={18} />
+      <SunIcon aria-hidden className="dark:hidden" size={18} />
     </Button>
   );
 }

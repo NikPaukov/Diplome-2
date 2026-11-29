@@ -228,7 +228,7 @@ function SettingsForm() {
         ))}
       </datalist>
       {groups.map(([group, keys]) => (
-        <Card key={group} shadow="sm">
+        <Card key={group} className="surface" shadow="none">
           <CardBody className="flex flex-col gap-4 p-4 sm:p-6">
             <div>
               <h2 className="text-lg font-semibold">

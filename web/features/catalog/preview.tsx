@@ -4,8 +4,6 @@ import {
   addToast,
   button,
   Button,
-  Card,
-  CardBody,
   Chip,
   Radio,
   RadioGroup,
@@ -18,6 +16,9 @@ import NextLink from "next/link";
 import { useRouter } from "next/router";
 import { useState } from "react";
 
+import { Eyebrow } from "@/components/eyebrow";
+import { radio } from "@/components/field";
+import { PageHeader } from "@/components/page-header";
 import { useUser } from "@/context/user";
 import DefaultLayout from "@/layouts/default";
 import { api, ApiError, BASE_URL, toastError } from "@/lib/api";
@@ -66,7 +67,13 @@ export function PreviewPage({
         )}
         <div className="flex flex-col items-center gap-4 py-16 text-center">
           <p className="max-w-md text-default-500">{t("preview.notFound")}</p>
-          <NextLink className={button({ variant: "flat" })} href="/catalog">
+          <NextLink
+            className={button({
+              variant: "bordered",
+              className: "bg-content1",
+            })}
+            href="/catalog"
+          >
             {t("preview.toCatalog")}
           </NextLink>
         </div>
@@ -89,19 +96,15 @@ export function PreviewPage({
         {/* Link-shared courses are unlisted. */}
         {shared && <meta content="noindex" name="robots" />}
       </Head>
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        <article className="flex min-w-0 flex-1 flex-col gap-6">
-          <header className="flex flex-col gap-3">
-            <h1 className="break-words text-2xl font-bold sm:text-3xl">
-              {preview.title}
-            </h1>
-            <CourseChips preview={preview} shared={shared} />
-          </header>
+      <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
+        <article className="flex min-w-0 flex-1 flex-col gap-8">
+          <PageHeader
+            eyebrow={<CourseChips preview={preview} shared={shared} />}
+            title={preview.title}
+          />
           {preview.topics.length > 0 && (
             <section>
-              <h2 className="mb-2 text-lg font-semibold">
-                {t("preview.topics")}
-              </h2>
+              <h2 className="mb-3 text-xl">{t("preview.topics")}</h2>
               <ul className="flex flex-wrap gap-2">
                 {preview.topics.map((topic) => (
                   <li key={topic}>
@@ -112,21 +115,16 @@ export function PreviewPage({
             </section>
           )}
           <section>
-            <h2 className="mb-3 text-lg font-semibold">
-              {t("preview.programme")}
-            </h2>
-            <ol className="flex flex-col gap-4">
+            <h2 className="mb-3 text-xl">{t("preview.programme")}</h2>
+            <ol className="flex flex-col gap-3">
               {preview.modules.map((m, i) => (
-                <li
-                  key={i}
-                  className="rounded-large bg-content1 p-4 shadow-small"
-                >
-                  <p className="text-small text-default-500">
-                    {t("preview.moduleN", { n: i + 1 })}
-                  </p>
-                  <h3 className="break-words font-semibold">{m.title}</h3>
+                <li key={i} className="surface flex flex-col gap-1.5 p-5">
+                  <Eyebrow>{t("preview.moduleN", { n: i + 1 })}</Eyebrow>
+                  <h3 className="break-words text-[1.1875rem] leading-snug">
+                    {m.title}
+                  </h3>
                   {m.objectives.length > 0 && (
-                    <ul className="mt-2 list-disc pl-5 text-default-600">
+                    <ul className="mt-1 list-disc pl-5 text-[0.9375rem] text-default-700">
                       {m.objectives.map((o) => (
                         <li key={o} className="mt-1 break-words">
                           {o}
@@ -157,22 +155,16 @@ export function CourseChips({
   const { t } = useTranslation(["catalog", "common"]);
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <Eyebrow>
       {shared && (
-        <Chip color="secondary" size="sm" variant="flat">
-          {t("preview.sharedBadge")}
-        </Chip>
+        <span className="text-primary">{t("preview.sharedBadge")} · </span>
       )}
-      <Chip color="primary" size="sm" variant="flat">
-        {t(`levels.${preview.level}`)}
-      </Chip>
-      <Chip size="sm" variant="bordered">
-        {t(`common:languages.${preview.language}`)}
-      </Chip>
-      <Chip size="sm" variant="bordered">
-        {t("modules", { count: preview.moduleCount })}
-      </Chip>
-    </div>
+      {[
+        t(`levels.${preview.level}`),
+        t(`common:languages.${preview.language}`),
+        t("modules", { count: preview.moduleCount }),
+      ].join(" · ")}
+    </Eyebrow>
   );
 }
 
@@ -202,53 +194,56 @@ function JoinPanel({ joinPath, level }: { joinPath: string; level: Level }) {
   };
 
   return (
-    <Card>
-      <CardBody className="flex flex-col gap-4 p-4">
-        <h2 className="text-lg font-semibold">{t("join.title")}</h2>
-        <p className="text-small text-default-500">{t("join.hint")}</p>
-        {loading ? (
-          <Spinner className="self-center" />
-        ) : !user ? (
-          // Login is a full-page redirect; the guard brings the learner back here.
-          <a
-            className={button({ color: "primary" })}
-            href={loginHref(router.asPath)}
+    <section className="surface flex flex-col gap-4 p-5 sm:p-6">
+      <h2 className="text-xl">{t("join.title")}</h2>
+      <p className="text-small text-default-500">{t("join.hint")}</p>
+      {loading ? (
+        <Spinner className="self-center" />
+      ) : !user ? (
+        // Login is a full-page redirect; the guard brings the learner back here.
+        <a
+          className={button({ color: "primary", className: "font-semibold" })}
+          href={loginHref(router.asPath)}
+        >
+          {t("join.signIn")}
+        </a>
+      ) : (
+        <>
+          <RadioGroup
+            label={t("join.level")}
+            value={values.level}
+            onValueChange={(v) => setValues({ ...values, level: v as Level })}
           >
-            {t("join.signIn")}
-          </a>
-        ) : (
-          <>
-            <RadioGroup
-              label={t("join.level")}
-              value={values.level}
-              onValueChange={(v) => setValues({ ...values, level: v as Level })}
-            >
-              {(["beginner", "intermediate", "advanced"] as const).map((l) => (
-                <Radio key={l} value={l}>
-                  {t(`levels.${l}`)}
-                </Radio>
-              ))}
-            </RadioGroup>
-            <Slider
-              formatOptions={{ style: "percent" }}
-              label={t("join.target")}
-              maxValue={0.95}
-              minValue={0.5}
-              step={0.05}
-              value={values.targetMastery}
-              onChange={(v) =>
-                setValues({
-                  ...values,
-                  targetMastery: Math.round((v as number) * 100) / 100,
-                })
-              }
-            />
-            <Button color="primary" isLoading={busy} onPress={join}>
-              {t("join.submit")}
-            </Button>
-          </>
-        )}
-      </CardBody>
-    </Card>
+            {(["beginner", "intermediate", "advanced"] as const).map((l) => (
+              <Radio key={l} classNames={radio} value={l}>
+                {t(`levels.${l}`)}
+              </Radio>
+            ))}
+          </RadioGroup>
+          <Slider
+            formatOptions={{ style: "percent" }}
+            label={t("join.target")}
+            maxValue={0.95}
+            minValue={0.5}
+            step={0.05}
+            value={values.targetMastery}
+            onChange={(v) =>
+              setValues({
+                ...values,
+                targetMastery: Math.round((v as number) * 100) / 100,
+              })
+            }
+          />
+          <Button
+            className="h-12 text-medium font-semibold"
+            color="primary"
+            isLoading={busy}
+            onPress={join}
+          >
+            {t("join.submit")}
+          </Button>
+        </>
+      )}
+    </section>
   );
 }

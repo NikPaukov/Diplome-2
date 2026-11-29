@@ -14,8 +14,8 @@ export default function LanguageSwitcher() {
   return (
     <Button
       aria-label={t("nav.language")}
-      size="sm"
-      variant="light"
+      className="min-w-0 px-3 font-medium"
+      variant="bordered"
       // Signed in: the account setting is the source of truth; the user context applies it.
       onPress={() =>
         user
