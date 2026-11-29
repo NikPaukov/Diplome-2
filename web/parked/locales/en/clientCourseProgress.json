@@ -1,0 +1,8 @@
+{
+  "loadingCourse": "Loading course...",
+  "success": "Success",
+  "resourceCompleted": "Resource marked as completed",
+  "error": "Error",
+  "resourceFailed": "Failed to complete this resource",
+  "completeCourse": "Complete Course"
+}

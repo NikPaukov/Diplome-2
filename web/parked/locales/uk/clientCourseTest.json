@@ -1,0 +1,13 @@
+{
+  "loading": "Завантаження...",
+  "start": "Почати",
+  "startNew": "Почати нову спробу",
+  "completedAttempts": "Завершені спроби",
+  "highestScore": "Найвищий бал",
+  "passRate": "Прохідний бал",
+  "result": "Результат",
+  "passed": "Успішно!",
+  "failed": "Невдача",
+  "saveAnswer": "Зберегти відповідь",
+  "completeAttempt": "Завершити спробу"
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Profile",
+  "name": "Name",
+  "language": "Interface language",
+  "notifications": "E-mail notifications",
+  "notificationsHint": "When a course has been generated, and reminders to keep learning",
+  "save": "Save",
+  "saved": "Changes saved"
+}

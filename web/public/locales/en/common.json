@@ -1,0 +1,44 @@
+{
+  "appName": "Stezhka",
+  "appDescription": "Personalised courses generated for what you want to learn",
+  "nav": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "profile": "Profile",
+    "myCourses": "My courses",
+    "account": "Account",
+    "language": "Change language",
+    "theme": "Change theme"
+  },
+  "languages": {
+    "uk": "Українська",
+    "en": "English",
+    "short": { "uk": "УКР", "en": "EN" }
+  },
+  "courseStatus": {
+    "draft": "Questionnaire",
+    "sources": "Sources",
+    "diagnostic": "Diagnostic",
+    "syllabus": "Syllabus",
+    "approved": "Syllabus approved",
+    "generating": "Generating",
+    "ready": "Ready",
+    "failed": "Generation failed"
+  },
+  "devLogin": {
+    "title": "Development sign-in",
+    "hint": "DEV_AUTH mode: enter any e-mail address to sign in as that user.",
+    "email": "E-mail",
+    "submit": "Sign in"
+  },
+  "errors": {
+    "unknown": "Something went wrong",
+    "network": "The server is unreachable",
+    "unauthenticated": "Please sign in",
+    "forbidden": "Access denied",
+    "not_found": "Not found",
+    "validation_error": "Invalid data",
+    "rate_limited": "Attempt limit reached",
+    "noAccount": "Could not load your account. Try reloading the page."
+  }
+}

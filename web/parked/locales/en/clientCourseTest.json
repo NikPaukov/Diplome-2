@@ -1,0 +1,13 @@
+{
+  "loading": "Loading...",
+  "start": "Start",
+  "startNew": "Start New Attempt",
+  "completedAttempts": "Completed Attempts",
+  "highestScore": "Highest Score",
+  "passRate": "Pass Rate",
+  "result": "Result",
+  "passed": "Passed!",
+  "failed": "Failed",
+  "saveAnswer": "Save Answer",
+  "completeAttempt": "Complete Attempt"
+}

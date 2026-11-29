@@ -1,0 +1,20 @@
+{
+  "landing": {
+    "title": "A course built around your goal",
+    "subtitle": "Describe what you want to learn — Stezhka finds sources, checks where you start from and builds a course of lectures and exercises that adapts to how you are doing.",
+    "steps": [
+      "Tell us the topic, your goal and the time you have",
+      "Approve the sources and take a short diagnostic test",
+      "Learn with a course that adapts to you"
+    ],
+    "signIn": "Get started"
+  },
+  "courses": {
+    "title": "My courses",
+    "create": "Create course",
+    "emptyTitle": "You have no courses yet",
+    "emptyText": "Describe what you want to learn and we will generate a course for you.",
+    "loadFailed": "Could not load your courses.",
+    "progress": "Progress"
+  }
+}
