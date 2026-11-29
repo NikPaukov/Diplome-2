@@ -5,7 +5,8 @@ import { i18n } from "next-i18next";
 import { DEV_AUTH, DEV_USER_COOKIE, readCookie } from "@/lib/auth";
 import { createSseParser, type SseEvent } from "@/lib/sse";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+export const BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 /** Server error body `{ code, message, details? }`; `code` is the translation key under `common:errors`. */
 export class ApiError extends Error {
@@ -19,7 +20,7 @@ export class ApiError extends Error {
   }
 }
 
-async function authHeaders(): Promise<Record<string, string>> {
+export async function authHeaders(): Promise<Record<string, string>> {
   if (DEV_AUTH) {
     const email = readCookie(DEV_USER_COOKIE);
 

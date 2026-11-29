@@ -9,6 +9,10 @@ const sourceDocumentSchema = new Schema(
     summary: String,
     status: { type: String, enum: ['proposed', 'approved', 'rejected', 'indexed', 'failed'], required: true, default: 'proposed' },
     chunkCount: { type: Number, required: true, default: 0 },
+    // Why indexing failed (UC-3 alt. 5a), shown to the learner.
+    error: String,
+    // Text extracted from an uploaded file, kept until it is indexed; the file itself is not stored.
+    text: { type: String, select: false },
   },
   { timestamps: true },
 );
