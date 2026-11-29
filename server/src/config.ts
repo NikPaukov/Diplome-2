@@ -9,6 +9,7 @@ const Env = z.object({
   ADMIN_EMAILS: z.string().default(''),
   DEV_AUTH: z.enum(['0', '1']).default('0'),
   WEB_ORIGIN: z.string().default('http://localhost:3000'),
+  LLM_PROVIDER: z.enum(['fake', 'claude-cli', 'anthropic']).optional(),
 });
 
 export function loadConfig(source: NodeJS.ProcessEnv) {
@@ -21,7 +22,9 @@ export function loadConfig(source: NodeJS.ProcessEnv) {
     for (const key of ['MONGO_DB_URI', 'AUTH0_DOMAIN', 'AUTH0_AUDIENCE'] as const) {
       if (!env[key]) throw new Error(`${key} is required in production`);
     }
+    if (env.LLM_PROVIDER === 'fake') throw new Error('LLM_PROVIDER=fake must not be used in production');
   }
+  const defaultProvider = { test: 'fake', development: 'claude-cli', production: 'anthropic' } as const;
   return {
     env: env.NODE_ENV,
     port: env.PORT,
@@ -31,6 +34,7 @@ export function loadConfig(source: NodeJS.ProcessEnv) {
     adminEmails: new Set(env.ADMIN_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)),
     devAuth: env.DEV_AUTH === '1',
     webOrigin: env.WEB_ORIGIN,
+    llmProvider: env.LLM_PROVIDER ?? defaultProvider[env.NODE_ENV],
   };
 }
 

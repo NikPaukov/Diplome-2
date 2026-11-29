@@ -101,3 +101,25 @@ export const CourseDto = z.object({
   modules: z.array(ModuleDto),
 });
 export type CourseDto = z.infer<typeof CourseDto>;
+
+export const JobStatus = z.enum(['queued', 'running', 'done', 'stopped', 'failed']);
+export type JobStatus = z.infer<typeof JobStatus>;
+
+export const JobStepStatus = z.enum(['pending', 'running', 'done', 'failed']);
+export type JobStepStatus = z.infer<typeof JobStepStatus>;
+
+/** Background generation job (thesis table 3.9); also the payload of every SSE event on /api/jobs/:id/events. */
+export const JobDto = z.object({
+  id: z.string(),
+  courseId: z.string(),
+  type: z.string(),
+  status: JobStatus,
+  steps: z.array(z.object({ name: z.string(), status: JobStepStatus, attempts: z.number(), error: z.string().optional() })),
+  progress: z.object({ done: z.number(), total: z.number(), label: z.string().optional() }).optional(),
+  cost: z.number(),
+  costLimit: z.number(),
+  error: z.string().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type JobDto = z.infer<typeof JobDto>;

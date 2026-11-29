@@ -2,8 +2,11 @@ import { app } from './app';
 import { config } from './config';
 import { connectDb } from './db';
 import { logger } from './lib/logger';
+import { resumeJobs } from './modules/jobs/service';
 
 const stopDb = await connectDb();
+const resumed = await resumeJobs();
+if (resumed) logger.info(`Resumed ${resumed} unfinished job(s)`);
 const server = app.listen(config.port, (err) => {
   if (err) throw err;
   logger.info(`API listening on http://localhost:${config.port}${config.devAuth ? ' (DEV_AUTH on)' : ''}`);

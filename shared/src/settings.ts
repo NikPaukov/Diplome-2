@@ -16,10 +16,21 @@ export type LlmStep = z.infer<typeof LlmStep>;
 
 const probability = z.number().min(0).max(1);
 const count = z.number().int().min(0);
+const ModelPrice = z.object({ input: z.number().min(0), output: z.number().min(0) });
 
 /** Admin-editable parameters (FR-38). Stored partially; missing keys fall back to these defaults. */
 export const Settings = z.object({
-  models: z.record(LlmStep, z.string().min(1)).default(Object.fromEntries(LlmStep.options.map((s) => [s, 'sonnet'])) as Record<LlmStep, string>),
+  // Model per step. API model ids; the claude CLI accepts the same ids, so one setting serves every provider.
+  models: z.record(LlmStep, z.string().min(1)).default({
+    ...(Object.fromEntries(LlmStep.options.map((s) => [s, 'claude-sonnet-5-5'])) as Record<LlmStep, string>),
+    topics: 'claude-haiku-5-5',
+  }),
+  // USD per million input / output tokens, for formula 3.9
+  prices: z.record(z.string(), ModelPrice).default({
+    'claude-haiku-5-5': { input: 0.1, output: 0.5 },
+    'claude-sonnet-5-5': { input: 2, output: 10 },
+    'claude-opus-5-5': { input: 4, output: 20 },
+  }),
   costLimitUsd: z.number().positive().default(4),
   maxAttempts: z.number().int().min(1).default(3),
   maxConcurrentJobs: z.number().int().min(1).default(2),
