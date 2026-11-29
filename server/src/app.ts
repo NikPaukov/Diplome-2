@@ -10,6 +10,7 @@ import { router as sharing } from './modules/courses/sharing-router';
 import { router as generation } from './modules/generation/router';
 import { router as grading } from './modules/grading/router';
 import { router as jobs } from './modules/jobs/router';
+import { router as mastery } from './modules/mastery/router';
 import { router as notifications } from './modules/notifications/router';
 import { router as sources } from './modules/sources/router';
 
@@ -30,6 +31,7 @@ app.use('/api', sharing);
 app.use('/api', generation);
 app.use('/api', grading);
 app.use('/api', jobs);
+app.use('/api', mastery);
 app.use('/api', notifications);
 app.use('/api', sources);
 

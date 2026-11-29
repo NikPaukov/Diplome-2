@@ -1,4 +1,4 @@
-import { DiagnosticAnswersBody, RegenerateBody, RegenerateSyllabusBody, SyllabusEditBody } from '@stezhka/shared';
+import { DiagnosticAnswersBody, ExplainBody, RegenerateBody, RegenerateSyllabusBody, SyllabusEditBody } from '@stezhka/shared';
 import { type Request, type Response, Router } from 'express';
 import { validate } from '../../lib/http';
 import { Course } from '../../models/course';
@@ -7,7 +7,9 @@ import { skipDiagnostic, startDiagnostic, submitDiagnostic } from './diagnostic'
 import { creationDto } from './service';
 import { approveSyllabus, editSyllabus, requestSyllabus } from './syllabus';
 import { startGeneration } from './content';
+import { explanations, requestExplanation } from './explain';
 import { regenerationState, requestRegeneration } from './regenerate';
+import './remediation'; // registers the remediation job, started from modules/mastery/adaptation.ts
 import { startTopics } from './topics';
 
 export const router = Router();
@@ -65,4 +67,13 @@ router.get('/courses/:courseId/resources/:resourceId/regeneration', requireCours
 router.post('/courses/:courseId/resources/:resourceId/regenerate', requireCourseOwner, async (req, res) => {
   const { comment } = validate(RegenerateBody, req.body);
   res.status(202).json(await requestRegeneration(req.course!, String(req.params.resourceId), req.user!._id, comment));
+});
+
+router.get('/courses/:courseId/resources/:resourceId/explanations', requireCourseOwner, async (req, res) => {
+  res.json(await explanations(req.course!, String(req.params.resourceId), req.user!._id));
+});
+
+router.post('/courses/:courseId/resources/:resourceId/explanations', requireCourseOwner, async (req, res) => {
+  const { mode } = validate(ExplainBody, req.body);
+  res.status(202).json(await requestExplanation(req.course!, String(req.params.resourceId), req.user!._id, mode));
 });

@@ -27,11 +27,6 @@
   "lockedHint": "Opens once the previous modules are finished",
   "prev": "Previous",
   "next": "Next",
-  "mastery": {
-    "title": "Mastery of sub-topics",
-    "target": "Your target is {{percent}} %",
-    "empty": "Mastery has not been estimated yet."
-  },
   "lecture": {
     "ungrounded": "Generated without sources",
     "ungroundedHint": "This lecture is not based on approved sources: double-check important facts yourself.",
@@ -84,7 +79,8 @@
     "opened": "The next module is open: “{{title}}”.",
     "last": "That was the last module of the course.",
     "go": "Go to the next module",
-    "dismiss": "Close"
+    "dismiss": "Close",
+    "offer": "Before the next step, make the choice shown above."
   },
   "errors": {
     "grading_limit_reached": "No gradings of this task are left",

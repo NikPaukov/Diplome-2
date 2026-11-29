@@ -14,6 +14,8 @@ const moduleSchema = new Schema(
     objectives: { type: [objectiveSchema], default: [] },
     kind: { type: String, enum: ModuleKind.options, required: true, default: 'main' },
     status: { type: String, enum: ModuleStatus.options, required: true, default: 'locked' },
+    // The learner answered the reinforce offer after this module with "continue" (modules/mastery/adaptation.ts).
+    continued: Boolean,
   },
   { timestamps: true },
 );

@@ -63,7 +63,7 @@ async function seedRich(owner: Types.ObjectId) {
   const rem = await Module.create({ course: course._id, order: 1.5, title: SECRET.remediation, kind: 'remediation', status: 'completed' });
   await Resource.create({ course: course._id, module: rem._id, order: 1, type: 'lecture', objectives: [], content: { markdown: 'Remediation text', citations: [] } });
   await Attempt.create({ user: owner, course: course._id, resource: lecture._id, answer: { read: true }, score: 1, status: 'graded' });
-  await Explanation.create({ user: owner, course: course._id, resource: lecture._id, markdown: SECRET.explanation });
+  await Explanation.create({ user: owner, course: course._id, resource: lecture._id, mode: 'simpler', markdown: SECRET.explanation });
   await GenerationJob.create({ course: course._id, type: 'content', status: 'done', costLimit: 1 });
   await Course.updateOne({ _id: course._id }, { diagnostic: { questions: [] }, syllabus: { regenerations: 2 } });
   return { course, uploadChunkId: chunk.id as string };

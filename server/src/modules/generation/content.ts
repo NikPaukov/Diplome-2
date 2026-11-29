@@ -9,9 +9,9 @@ import { LearnerProfile } from '../../models/learner-profile';
 import { LlmCall } from '../../models/llm-call';
 import { Module, type ModuleDoc } from '../../models/module';
 import { Resource } from '../../models/resource';
-import { openNextModule } from '../grading/service';
 import { type JobContext, enqueue, register, retry } from '../jobs/service';
 import { LlmFailed } from '../llm/service';
+import { advance } from '../mastery/adaptation';
 import { masteryOf } from '../mastery/service';
 import { retrieve } from '../sources/service';
 import { LECTURE_OBJECTIVES, type ModuleContext, writeLecture } from './lectures';
@@ -81,7 +81,7 @@ export async function moduleSummary(module: ModuleDoc): Promise<string> {
 }
 
 /** Writes resources into a slot block: what an interrupted earlier attempt left there is replaced (no duplicates). */
-async function saveBlock(module: ModuleDoc, first: number, bodies: (ResourceBody & { objectives: string[] })[], size = 1) {
+export async function saveBlock(module: Pick<ModuleDoc, '_id' | 'course'>, first: number, bodies: (ResourceBody & { objectives: string[] })[], size = 1) {
   await Resource.deleteMany({ module: module._id, order: { $gte: first, $lt: first + Math.max(size, bodies.length) } });
   // create() runs document validation, i.e. the shared content schemas (models/resource.ts)
   await Resource.create(bodies.map((b, i) => ({ course: module.course, module: module._id, order: first + i, ...b })));
@@ -212,10 +212,10 @@ register('content', async (job, ctx) => {
     }
     await ctx.progress(modules.length, modules.length);
     await Course.updateOne({ _id: course._id, status: 'generating' }, { status: 'ready' });
-    await openNextModule(course._id);
+    await advance(course._id); // the first module opens, or the learner is offered to skip it (FR-30)
   } catch (err) {
     // Stopped by the cost limit or failed: what is finished stays. A complete first module opens so the learner can
-    // start; later modules open only once the course is ready (openNextModule), after a retry finishes the rest.
+    // start; later modules open only once the course is ready (mastery/adaptation advance), after a retry finishes the rest.
     await Course.updateOne({ _id: course._id, status: 'generating' }, { status: 'failed' });
     const first = modules[0];
     if (first && (await GenerationJob.exists({ _id: job._id, steps: { $elemMatch: { name: moduleDoneStep(first.id), status: 'done' } } }))) {

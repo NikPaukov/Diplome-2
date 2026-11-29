@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../src/app';
 import { Attempt } from '../src/models/attempt';
 import { LlmCall } from '../src/models/llm-call';
+import { Mastery } from '../src/models/mastery';
 import { Module } from '../src/models/module';
 import { Resource } from '../src/models/resource';
 import { updateSettings } from '../src/models/settings';
@@ -278,6 +279,9 @@ describe('modules (UC-7)', () => {
     expect(dto.modules[0]).toMatchObject({ status: 'open', progress: 3 / 4 });
     expect(dto.progress).toBe(3 / 8);
 
+    // Mastery of the module's topic at the target, so the module evaluation opens the next one (adaptation.test.ts
+    // covers the offers).
+    await Mastery.updateOne({ course: l.courseId, topic: 't1' }, { probability: 0.99 });
     const last = await l.submit(l.ids.js, codeBody(1)).expect(201);
     expect(last.body.moduleFinished).toEqual({ moduleId: dto.modules[0].id, openedModuleId: dto.modules[1].id });
     expect(await statuses()).toEqual(['completed', 'open']);
@@ -300,8 +304,8 @@ describe('modules (UC-7)', () => {
     const l = await learner();
     expect((await l.course()).mastery).toEqual(
       expect.arrayContaining([
-        { topic: 't1', probability: 0.55 },
-        { topic: 't2', probability: 0.3 },
+        { topic: 't1', probability: 0.55, history: [] },
+        { topic: 't2', probability: 0.3, history: [] },
       ]),
     );
   });

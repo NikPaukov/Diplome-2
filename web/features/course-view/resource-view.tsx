@@ -89,7 +89,7 @@ function Lecture({ course, resource, submit }: Props<"lecture">) {
       {!ungrounded && references.length > 0 && (
         <section className="border-t-1 border-default-200 pt-4">
           <h2 className="mb-2 font-semibold">{t("lecture.references")}</h2>
-          <ol className="flex flex-col gap-3 text-small">
+          <ol className="flex flex-col gap-3 text-small [overflow-wrap:anywhere]">
             {references.map((ref) => (
               <li
                 key={ref.n}
@@ -545,7 +545,9 @@ export function ModuleFinishedNotice({
       <p className="text-small">
         {opened
           ? t("finished.opened", { title: title(opened) })
-          : t("finished.last")}
+          : result.offer
+            ? t("finished.offer")
+            : t("finished.last")}
       </p>
       <div className="flex flex-wrap gap-2">
         {opened && (

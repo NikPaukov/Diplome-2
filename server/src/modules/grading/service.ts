@@ -12,15 +12,17 @@ import {
   ReadBody,
   TextAnswerBody,
 } from '@stezhka/shared';
-import type { Types } from 'mongoose';
+import mongoose, { type ClientSession, type Types } from 'mongoose';
 import { AppError, validate } from '../../lib/http';
 import { logger } from '../../lib/logger';
 import { Attempt } from '../../models/attempt';
-import { Course, type CourseDoc } from '../../models/course';
+import type { CourseDoc } from '../../models/course';
 import { Module, type ModuleDoc } from '../../models/module';
 import { Resource, type ResourceDoc } from '../../models/resource';
 import { getSettings } from '../../models/settings';
 import { LlmFailed } from '../llm/service';
+import { advance } from '../mastery/adaptation';
+import { updateMastery } from '../mastery/service';
 import { gradeAnswer } from './grader';
 
 type Id = Types.ObjectId;
@@ -52,6 +54,8 @@ export function toAttemptDto(a: AttemptLike): AttemptDto {
 /**
  * Progress (FR-27), 0..1 = done resources / all resources of the course or module, where a resource is done when it
  * is a lecture marked read or a task with at least one graded attempt; resources of a skipped module count as done.
+ * Course progress takes the resources of main modules only: a remediation module is extra material the learner asked
+ * for, so adding one does not push the course back, and the bar measures the same base course everywhere.
  */
 export function progress(resources: { _id: Id; module: Id }[], graded: Set<string>, skipped: Set<string>): number {
   if (!resources.length) return 0;
@@ -60,15 +64,19 @@ export function progress(resources: { _id: Id; module: Id }[], graded: Set<strin
 
 /** `progress()` for a page of courses in three queries (home page cards). */
 export async function progressByCourse(userId: Id, courseIds: Id[]): Promise<Map<string, number>> {
-  const [resources, skipped, graded] = await Promise.all([
+  const [resources, modules, graded] = await Promise.all([
     Resource.find({ course: { $in: courseIds } }, { course: 1, module: 1 }).lean(),
-    Module.distinct('_id', { course: { $in: courseIds }, status: 'skipped' }),
+    Module.find({ course: { $in: courseIds } }, { status: 1, kind: 1 }).lean(),
     Attempt.distinct('resource', { course: { $in: courseIds }, user: userId, status: 'graded' }),
   ]);
   const gradedSet = new Set(graded.map(String));
-  const skippedSet = new Set(skipped.map(String));
+  const skippedSet = new Set(modules.filter((m) => m.status === 'skipped').map((m) => String(m._id)));
+  const main = new Set(modules.filter((m) => m.kind === 'main').map((m) => String(m._id)));
   return new Map(
-    courseIds.map((id) => [String(id), progress(resources.filter((r) => r.course.equals(id)), gradedSet, skippedSet)]),
+    courseIds.map((id) => [
+      String(id),
+      progress(resources.filter((r) => r.course.equals(id) && main.has(String(r.module))), gradedSet, skippedSet),
+    ]),
   );
 }
 
@@ -131,7 +139,7 @@ export async function submitAttempt(course: CourseDoc, resourceId: string, userI
       // All or nothing: P(G) for multiple-answer questions is the small fixed bktGuess (3.5.1), which presumes a
       // fully correct selection; partial credit at passScore would count half-right selections as correct in BKT.
       const right = selected.length === content.correct.length && content.correct.every((i) => selected.includes(i));
-      attempt = await Attempt.create({ ...base, answer: { selected }, score: right ? 1 : 0, status: 'graded' });
+      attempt = await saveGraded(resource, (session) => Attempt.create([{ ...base, answer: { selected }, score: right ? 1 : 0, status: 'graded' }], { session }));
       break;
     }
     case 'code': {
@@ -143,7 +151,9 @@ export async function submitAttempt(course: CourseDoc, resourceId: string, userI
         total: sub.total,
         tests: content.tests.map((t, i) => ({ name: t.name, hidden: t.hidden, passed: sub.tests[i]?.passed ?? false })),
       };
-      attempt = await Attempt.create({ ...base, answer: { code: sub.code }, score: sub.score, feedback, status: 'graded' });
+      attempt = await saveGraded(resource, (session) =>
+        Attempt.create([{ ...base, answer: { code: sub.code }, score: sub.score, feedback, status: 'graded' }], { session }),
+      );
       break;
     }
     default: {
@@ -154,6 +164,16 @@ export async function submitAttempt(course: CourseDoc, resourceId: string, userI
     }
   }
   return { attempt: toAttemptDto(attempt), moduleFinished: await finishModuleIfDone(course, resource.module, userId) };
+}
+
+/** Stores a graded attempt and its mastery update (FR-28) in one transaction: both happen, exactly once, or neither. */
+async function saveGraded(resource: ResourceDoc, write: (session: ClientSession) => Promise<AttemptLike[] | AttemptLike | null>) {
+  return mongoose.connection.transaction(async (session) => {
+    const written = await write(session);
+    const attempt = (Array.isArray(written) ? written[0] : written)!;
+    await updateMastery(resource, attempt as AttemptLike & { user: Id; course: Id }, session);
+    return attempt;
+  });
 }
 
 /** The runner's report must agree with itself and with the task (its tests run in the browser, FR-26 / 3.2.4). */
@@ -204,11 +224,13 @@ async function gradeText(course: CourseDoc, resource: ResourceDoc, userId: Id, t
     logger.warn(`Grading of attempt ${pending.id} failed, kept as pending: ${err.message}`);
     return pending;
   }
-  return Attempt.findOneAndUpdate(
-    { _id: pending._id },
-    { $set: { status: 'graded', score: result.score, feedback: result.feedback }, $unset: { gradingUntil: 1 } },
-    { returnDocument: 'after' },
-  ).orFail();
+  return saveGraded(resource, (session) =>
+    Attempt.findOneAndUpdate(
+      { _id: pending._id },
+      { $set: { status: 'graded', score: result.score, feedback: result.feedback }, $unset: { gradingUntil: 1 } },
+      { returnDocument: 'after', session },
+    ).orFail(),
+  );
 }
 
 class GradingTimeout extends Error {}
@@ -244,22 +266,10 @@ async function finishModuleIfDone(course: CourseDoc, moduleId: Id, userId: Id): 
 }
 
 /**
- * "Module finished → what next" (UC-10). Today it opens the next module. Adaptation (FR-29/30) evaluates the module's
- * topics here and returns its reinforce / skip offers in the result instead of opening the next module at once.
+ * "Module finished → what next" (UC-10): the module is evaluated (modules/mastery/adaptation.ts). With no weak topics
+ * and no skip offer the next module opens; otherwise the offer comes back and nothing opens until the learner decides.
  */
 export async function onModuleFinished(course: CourseDoc, module: ModuleDoc): Promise<ModuleFinishedDto> {
-  const opened = await openNextModule(course._id);
-  return { moduleId: module.id, openedModuleId: opened?.id };
-}
-
-/**
- * Opens the first module that is neither completed nor skipped, if it is locked. Also the way a course that has just
- * become `ready` gets its first module opened. Nothing opens before then: later modules may have no content yet.
- */
-export async function openNextModule(courseId: Id): Promise<ModuleDoc | null> {
-  if (!(await Course.exists({ _id: courseId, status: 'ready' }))) return null;
-  const modules = await Module.find({ course: courseId }, { status: 1 }).sort({ order: 1 });
-  const next = modules.find((m) => m.status !== 'completed' && m.status !== 'skipped');
-  if (next?.status !== 'locked') return null;
-  return Module.findOneAndUpdate({ _id: next._id, status: 'locked' }, { $set: { status: 'open' } }, { returnDocument: 'after' });
+  const { offer, openedModuleId } = await advance(course._id);
+  return { moduleId: module.id, openedModuleId, offer: offer ?? undefined };
 }

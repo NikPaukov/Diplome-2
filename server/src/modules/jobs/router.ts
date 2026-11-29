@@ -25,8 +25,14 @@ router.get('/jobs/:jobId/events', requireAuth, async (req, res) => {
     Connection: 'keep-alive',
     'X-Accel-Buffering': 'no',
   });
+  // An event emitted just before this subscription can arrive after the current state was read: the same state
+  // twice in a row is sent once.
+  let last = '';
   const send = (dto: JobDto) => {
-    res.write(`data: ${JSON.stringify(dto)}\n\n`);
+    const data = JSON.stringify(dto);
+    if (data === last) return;
+    last = data;
+    res.write(`data: ${data}\n\n`);
     if (isTerminal(dto.status)) res.end();
   };
   const heartbeat = setInterval(() => res.write(': heartbeat\n\n'), HEARTBEAT_MS);

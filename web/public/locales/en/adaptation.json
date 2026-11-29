@@ -1,0 +1,63 @@
+{
+  "topicLine_reinforce": "{{title}}: {{percent}} % (your target is {{bar}} %)",
+  "topicLine_skip": "{{title}}: {{percent}} % (threshold {{bar}} %)",
+  "reinforce": {
+    "title": "Some sub-topics of “{{title}}” are below your target",
+    "hint": "Reinforcement adds a short module before the next one: a simpler lecture and new exercises on these sub-topics, written with your mistakes in mind. It takes a minute or two. Or go on as you are.",
+    "yes": "Reinforce",
+    "continue": "Continue to the next module",
+    "finish": "Finish the course as it is",
+    "limit": "Reinforcement of these sub-topics has been used up.",
+    "failed": "The additional module could not be prepared. Try again or continue.",
+    "stopped": "Preparing the additional module was stopped by the cost limit. You can continue."
+  },
+  "reinforcing": {
+    "title": "Preparing additional material for “{{title}}”…",
+    "hint": "This takes a minute or two. You can leave the page: the module opens by itself when it is ready."
+  },
+  "skip": {
+    "title": "You seem to know “{{title}}” already",
+    "hint": "Your mastery of every sub-topic of this module is above the threshold. You can skip it — it stays available to open later — or take it anyway.",
+    "yes": "Skip the module",
+    "take": "Take it anyway"
+  },
+  "mastery": {
+    "title": "Mastery of sub-topics",
+    "meaning": "The probability that you have mastered the sub-topic, estimated from your answers. It is not a grade.",
+    "empty": "Mastery has not been estimated yet.",
+    "bar": "{{title}}: {{percent}} %, target {{target}} %",
+    "targetMark": "Your target",
+    "reached": "Target reached",
+    "weak": "Below target",
+    "changes": "Latest changes",
+    "right": "right",
+    "wrong": "wrong",
+    "diagnostic": "Diagnostic test",
+    "removedTask": "A task that has since changed",
+    "target": "Your target: {{percent}} %",
+    "change": "Change",
+    "targetLabel": "Target mastery",
+    "targetHint": "When a sub-topic of a finished module is below the target, the course offers extra material.",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "explain": {
+    "title": "Explain differently",
+    "mode": {
+      "simpler": "In simpler language",
+      "examples": "With other examples"
+    },
+    "running": "Writing a new explanation, about half a minute. Keep reading: it appears here, also after a reload.",
+    "failed": "The explanation could not be written right now. Try again a little later.",
+    "left": "Explanations left: {{count}}",
+    "none": "No explanations of this lecture are left."
+  },
+  "errors": {
+    "no_such_offer": "This choice is no longer pending. The page has the current state.",
+    "remediation_limit_reached": "Reinforcement of these sub-topics has been used up",
+    "explanation_limit_reached": "No explanations of this lecture are left",
+    "job_in_progress": "This is already being prepared — please wait",
+    "cost_limit_retry_forbidden": "Stopped by the cost limit; only an administrator can continue it",
+    "module_locked": "Finish the previous modules first"
+  }
+}

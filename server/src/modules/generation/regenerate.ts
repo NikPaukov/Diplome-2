@@ -5,6 +5,7 @@ import mongoose, { type Types } from 'mongoose';
 import { AppError } from '../../lib/http';
 import { Attempt } from '../../models/attempt';
 import { Course, type CourseDoc } from '../../models/course';
+import { Explanation } from '../../models/explanation';
 import { GenerationJob } from '../../models/generation-job';
 import { Module } from '../../models/module';
 import { Resource, type ResourceDoc } from '../../models/resource';
@@ -94,8 +95,12 @@ register('regenerate', async (job, ctx) => {
         { $set: { content, objectives: next.objectives }, $inc: { version: 1 } },
         { session },
       );
-      // Attempts and read marks refer to the old content (option indexes, test names, rubric): they go with it.
-      if (replaced.modifiedCount) await Attempt.deleteMany({ resource: resource._id }, { session });
+      // Attempts, read marks and explanations refer to the old content (option indexes, test names, rubric, text):
+      // they go with it.
+      if (replaced.modifiedCount) {
+        await Attempt.deleteMany({ resource: resource._id }, { session });
+        await Explanation.deleteMany({ resource: resource._id }, { session });
+      }
     });
     return true;
   });

@@ -10,6 +10,9 @@ import { i18n, useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { ExplainDifferently } from "@/features/adaptation/explain";
+import { MasteryPanel } from "@/features/adaptation/mastery";
+import { OfferPanel } from "@/features/adaptation/offer";
 import SharePanel from "@/features/catalog/share-panel";
 import { isCreationStatus } from "@/features/course-creation/stages";
 import {
@@ -17,7 +20,7 @@ import {
   ResourceView,
 } from "@/features/course-view/resource-view";
 import {
-  MasteryPanel,
+  moduleLabel,
   resourceLabel,
   Sidebar,
 } from "@/features/course-view/sidebar";
@@ -29,6 +32,7 @@ import { withI18n } from "@/lib/i18n";
 
 export const getServerSideProps = withI18n(
   "courseView",
+  "adaptation",
   "codeRunner",
   "catalog",
   "generation",
@@ -214,6 +218,8 @@ function CourseView({
         {course.status === "ready" && <SharePanel courseId={course.id} />}
       </header>
 
+      <OfferPanel course={course} onChanged={reload} />
+
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:pr-1">
           <Button
@@ -247,7 +253,7 @@ function CourseView({
               selectedId={selectedId}
               onSelect={select}
             />
-            <MasteryPanel course={course} />
+            <MasteryPanel course={course} onChanged={reload} />
           </div>
         </aside>
 
@@ -275,9 +281,7 @@ function CourseView({
             <>
               <div>
                 <p className="text-small text-default-500">
-                  {t("moduleN", {
-                    n: course.modules.indexOf(current.module) + 1,
-                  })}
+                  {moduleLabel(course, current.module, t)}
                   {" · "}
                   {current.module.title}
                 </p>
@@ -291,6 +295,13 @@ function CourseView({
                 resource={current.resource}
                 submit={submit}
               />
+              {current.resource.type === "lecture" && (
+                <ExplainDifferently
+                  key={`explain:${current.resource.id}:${current.resource.version}`}
+                  courseId={course.id}
+                  resource={current.resource}
+                />
+              )}
               {course.status === "ready" && (
                 <Regenerate
                   key={current.resource.id}

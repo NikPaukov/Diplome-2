@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   CodeFields,
+  ObjectIdString,
   Language,
   LectureContent,
   McqFields,
@@ -114,6 +115,28 @@ export type CodeAnswerBody = z.infer<typeof CodeAnswerBody>;
 export const ReferenceDto = z.object({ n: z.number(), title: z.string().optional(), url: z.string().optional(), excerpt: z.string().optional() });
 export type ReferenceDto = z.infer<typeof ReferenceDto>;
 
+export const JobStatus = z.enum(['queued', 'running', 'done', 'stopped', 'failed']);
+export type JobStatus = z.infer<typeof JobStatus>;
+
+export const JobStepStatus = z.enum(['pending', 'running', 'done', 'failed']);
+export type JobStepStatus = z.infer<typeof JobStepStatus>;
+
+/** Background generation job (thesis table 3.9); also the payload of every SSE event on /api/jobs/:id/events. */
+export const JobDto = z.object({
+  id: z.string(),
+  courseId: z.string(),
+  type: z.string(),
+  status: JobStatus,
+  steps: z.array(z.object({ name: z.string(), status: JobStepStatus, attempts: z.number(), error: z.string().optional() })),
+  progress: z.object({ done: z.number(), total: z.number(), label: z.string().optional() }).optional(),
+  cost: z.number(),
+  costLimit: z.number(),
+  error: z.string().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type JobDto = z.infer<typeof JobDto>;
+
 // Client views of the content: answers, explanations and reference solutions are absent until a graded attempt.
 // `done`: a lecture marked read or a task with a graded attempt; `attempt`: the latest one;
 // `gradingsLeft`: open / practice only, model gradings still allowed (FR-25).
@@ -159,52 +182,86 @@ const courseBase = {
 
 /** Item of "my courses"; `progress` as defined by `progress()` in server modules/grading/service.ts, 0..1. */
 /** `copied`: joined from the catalogue or a share link (`sourceCourse` set). */
-export const CourseSummaryDto = z.object({ ...courseBase, moduleCount: z.number(), progress: z.number(), copied: z.boolean() });
+/** `route`: the main modules in order, for the course's route on the home page. */
+export const CourseSummaryDto = z.object({
+  ...courseBase,
+  moduleCount: z.number(),
+  progress: z.number(),
+  copied: z.boolean(),
+  route: z.array(z.object({ title: z.string(), status: ModuleStatus })),
+});
 export type CourseSummaryDto = z.infer<typeof CourseSummaryDto>;
+
+/** One change of P(L): a graded task attempt (`resourceId`), or a diagnostic answer (no `resourceId`). */
+export const MasteryChangeDto = z.object({
+  at: z.string(),
+  resourceId: z.string().optional(),
+  score: z.number().optional(),
+  correct: z.boolean().optional(),
+  probability: z.number(),
+});
+export type MasteryChangeDto = z.infer<typeof MasteryChangeDto>;
+
+export const MasteryDto = z.object({ topic: z.string(), probability: z.number(), history: z.array(MasteryChangeDto) });
+export type MasteryDto = z.infer<typeof MasteryDto>;
+
+const offerTopic = z.object({ id: z.string(), title: z.string(), probability: z.number() });
+
+/**
+ * A decision the learner owes before the next module opens (FR-29/30), derived from stored state (modules/mastery/adaptation.ts).
+ * `reinforce`: topics of the finished module `moduleId` are below `target`; `canReinforce` is false when every weak topic has
+ * used its remediations (or the last remediation job hit its cost limit); `nextModuleId` is absent after the last module;
+ * `lastJob` is a remediation job for this module that failed or stopped. `reinforcing`: the learner chose to reinforce and
+ * the job is running. `skip`: every topic of the locked module `moduleId` is at or above `threshold`.
+ */
+export const OfferDto = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('reinforce'),
+    moduleId: z.string(),
+    weakTopics: z.array(offerTopic),
+    target: z.number(),
+    canReinforce: z.boolean(),
+    nextModuleId: z.string().optional(),
+    lastJob: JobDto.optional(),
+  }),
+  z.object({ kind: z.literal('reinforcing'), moduleId: z.string(), job: JobDto }),
+  z.object({ kind: z.literal('skip'), moduleId: z.string(), topics: z.array(offerTopic), threshold: z.number() }),
+]);
+export type OfferDto = z.infer<typeof OfferDto>;
+
+/** POST /courses/:id/adaptation: the learner's answer to the current offer about `moduleId`. */
+export const AdaptationBody = z
+  .object({ moduleId: ObjectIdString, action: z.enum(['reinforce', 'continue', 'skip', 'take']) })
+  .strict();
+export type AdaptationBody = z.infer<typeof AdaptationBody>;
+
+/** PATCH /courses/:id/target: the learner's target mastery after creation. */
+export const TargetBody = z.object({ targetMastery: TargetMastery }).strict();
+
+/** Response of the adaptation and target endpoints: the offer that is pending now, if any. */
+export const AdaptationDto = z.object({ targetMastery: z.number(), offer: OfferDto.nullable() });
+export type AdaptationDto = z.infer<typeof AdaptationDto>;
 
 export const CourseDto = z.object({
   ...courseBase,
   grounded: z.boolean(),
   visibility: Visibility,
+  /** Main modules only: remediation modules are extra material and do not move course progress. */
   progress: z.number(),
-  /** P(L) per topic id as stored (FR-27). */
-  mastery: z.array(z.object({ topic: z.string(), probability: z.number() })),
+  /** P(L) per topic id with its latest changes, oldest first (FR-27). */
+  mastery: z.array(MasteryDto),
+  offer: OfferDto.nullable(),
   modules: z.array(ModuleDto),
 });
 export type CourseDto = z.infer<typeof CourseDto>;
 
-/**
- * What happened after the learner finished a module (every task graded). Today the next module simply opens;
- * adaptation (FR-29/30) adds its reinforce / skip offers here.
- */
-export const ModuleFinishedDto = z.object({ moduleId: z.string(), openedModuleId: z.string().optional() });
+/** What happened after the learner finished a module (every task graded): the next module opened, or an offer. */
+export const ModuleFinishedDto = z.object({ moduleId: z.string(), openedModuleId: z.string().optional(), offer: OfferDto.optional() });
 export type ModuleFinishedDto = z.infer<typeof ModuleFinishedDto>;
 
 /** Response of POST /courses/:courseId/resources/:resourceId/attempts. */
 export const AttemptResultDto = z.object({ attempt: AttemptDto, moduleFinished: ModuleFinishedDto.optional() });
 export type AttemptResultDto = z.infer<typeof AttemptResultDto>;
-
-export const JobStatus = z.enum(['queued', 'running', 'done', 'stopped', 'failed']);
-export type JobStatus = z.infer<typeof JobStatus>;
-
-export const JobStepStatus = z.enum(['pending', 'running', 'done', 'failed']);
-export type JobStepStatus = z.infer<typeof JobStepStatus>;
-
-/** Background generation job (thesis table 3.9); also the payload of every SSE event on /api/jobs/:id/events. */
-export const JobDto = z.object({
-  id: z.string(),
-  courseId: z.string(),
-  type: z.string(),
-  status: JobStatus,
-  steps: z.array(z.object({ name: z.string(), status: JobStepStatus, attempts: z.number(), error: z.string().optional() })),
-  progress: z.object({ done: z.number(), total: z.number(), label: z.string().optional() }).optional(),
-  cost: z.number(),
-  costLimit: z.number(),
-  error: z.string().optional(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-});
-export type JobDto = z.infer<typeof JobDto>;
 
 export const SourceStatus = z.enum(['proposed', 'approved', 'rejected', 'indexed', 'failed']);
 export type SourceStatus = z.infer<typeof SourceStatus>;

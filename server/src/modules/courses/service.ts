@@ -14,7 +14,8 @@ import { getSettings } from '../../models/settings';
 import { SourceDocument } from '../../models/source-document';
 import { attemptSummaries, progress, progressByCourse } from '../grading/service';
 import { enqueue } from '../jobs/service';
-import { masteryOf } from '../mastery/service';
+import { deriveOffer } from '../mastery/adaptation';
+import { masteryPanel } from '../mastery/service';
 import { courseBaseDto, toCourseDto, toModuleDto, toResourceDto } from './dto';
 
 /** The course if `userId` owns it; otherwise 404, so other learners cannot probe for ids (FR-2). */
@@ -39,12 +40,17 @@ export async function listCourses(userId: Types.ObjectId, page: number, limit: n
     Course.countDocuments(filter),
   ]);
   const ids = courses.map((c) => c._id);
-  const [modules, progress] = await Promise.all([countByCourse(Module, ids, {}), progressByCourse(userId, ids)]);
+  const [modules, progress, main] = await Promise.all([
+    countByCourse(Module, ids, {}),
+    progressByCourse(userId, ids),
+    Module.find({ course: { $in: ids }, kind: 'main' }, { course: 1, title: 1, status: 1 }).sort({ order: 1 }),
+  ]);
   const items = courses.map((c) => ({
     ...courseBaseDto(c),
     moduleCount: modules.get(c.id) ?? 0,
     progress: progress.get(c.id) ?? 0,
     copied: !!c.sourceCourse,
+    route: main.filter((m) => m.course.equals(c._id)).map((m) => ({ title: m.title, status: m.status })),
   }));
   return { items, total, page, limit };
 }
@@ -55,20 +61,22 @@ export async function getCourseDto(course: CourseDoc, userId: Types.ObjectId): P
     Module.find({ course: course._id }).sort({ order: 1 }),
     Resource.find({ course: course._id }).sort({ order: 1 }),
     attemptSummaries(userId, course._id),
-    masteryOf(userId, course._id),
+    masteryPanel(userId, course._id),
     getSettings(),
   ]);
   const references = await resolveReferences(course._id, resources);
   const graded = new Set([...summaries].filter(([, s]) => s.graded > 0).map(([id]) => id));
   const skipped = new Set(modules.filter((m) => m.status === 'skipped').map((m) => m.id as string));
   const dto = (r: ResourceDoc) => toResourceDto(r, summaries.get(r.id), settings.maxGradingsPerTask, references.get(r.id));
+  const main = new Set(modules.filter((m) => m.kind === 'main').map((m) => m.id as string));
+  const { offer } = await deriveOffer(course, modules); // no query unless the course waits for a decision
   return toCourseDto(
     course,
     modules.map((m) => {
       const own = resources.filter((r) => r.module.equals(m._id));
       return toModuleDto(m, own.map(dto), progress(own, graded, skipped));
     }),
-    { progress: progress(resources, graded, skipped), mastery },
+    { progress: progress(resources.filter((r) => main.has(String(r.module))), graded, skipped), mastery, offer },
   );
 }
 

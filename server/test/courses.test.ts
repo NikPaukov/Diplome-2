@@ -29,6 +29,10 @@ describe('ownership', () => {
     expect(mine.status).toBe(200);
     expect(mine.body).toMatchObject({ total: 1, page: 1, limit: 20 });
     expect(mine.body.items[0]).toMatchObject({ id: courseId, status: 'ready', moduleCount: 2, progress: 0 });
+    expect(mine.body.items[0].route).toEqual([
+      { title: 'Змінні та базові типи даних', status: 'open' },
+      { title: 'Умови та цикли', status: 'locked' },
+    ]);
 
     const theirs = await get('/api/courses', bobAuth);
     expect(theirs.body).toMatchObject({ total: 0, items: [] });

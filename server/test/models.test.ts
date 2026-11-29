@@ -71,7 +71,7 @@ describe('deleteCourse', () => {
     const kept = await seedFixtureCourse(owner._id);
     const lecture = await Resource.findOne({ course: doomed._id, type: 'lecture' }).orFail();
     const mcq = await Resource.findOne({ course: doomed._id, type: 'mcq' }).orFail();
-    await Explanation.create({ user: owner._id, course: doomed._id, resource: lecture._id, markdown: 'Simpler' });
+    await Explanation.create({ user: owner._id, course: doomed._id, resource: lecture._id, mode: 'simpler', markdown: 'Simpler' });
     await Attempt.create({ user: owner._id, course: doomed._id, resource: mcq._id, answer: { selected: [0] }, status: 'graded', score: 0 });
     await GenerationJob.create({ course: doomed._id, type: 'content', costLimit: 1 });
     expect((await countFor(doomed._id)).every((n) => n > 0)).toBe(true);

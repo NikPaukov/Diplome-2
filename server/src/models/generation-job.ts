@@ -20,7 +20,7 @@ const generationJobSchema = new Schema(
     user: { type: Schema.Types.ObjectId, ref: 'User' },
     type: {
       type: String,
-      enum: ['topics', 'sourceSearch', 'indexing', 'diagnostic', 'syllabus', 'content', 'remediation', 'regenerate', 'demo'],
+      enum: ['topics', 'sourceSearch', 'indexing', 'diagnostic', 'syllabus', 'content', 'remediation', 'regenerate', 'explain', 'demo'],
       required: true,
     },
     status: { type: String, enum: JobStatus.options, required: true, default: 'queued' },
@@ -36,6 +36,12 @@ const generationJobSchema = new Schema(
 generationJobSchema.index({ status: 1 });
 // Admin job list: newest first, optionally by status (the index above) or type.
 generationJobSchema.index({ createdAt: -1 });
+// One remediation job per evaluated module, ever: a repeated or concurrent "reinforce" finds the existing job, and a
+// failed one is retried rather than duplicated (modules/mastery/adaptation.ts).
+generationJobSchema.index(
+  { course: 1, 'payload.moduleId': 1 },
+  { name: 'one_remediation_per_module', unique: true, partialFilterExpression: { type: 'remediation', 'payload.moduleId': { $exists: true } } },
+);
 
 export const GenerationJob = model('GenerationJob', generationJobSchema);
 export type GenerationJobDoc = HydratedDocumentFromSchema<typeof generationJobSchema>;

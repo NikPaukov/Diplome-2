@@ -60,6 +60,6 @@ export function courseBaseDto(course: CourseDoc) {
   };
 }
 
-export function toCourseDto(course: CourseDoc, modules: ModuleDto[], extra: Pick<CourseDto, 'progress' | 'mastery'>): CourseDto {
+export function toCourseDto(course: CourseDoc, modules: ModuleDto[], extra: Pick<CourseDto, 'progress' | 'mastery' | 'offer'>): CourseDto {
   return { ...courseBaseDto(course), grounded: course.grounded, visibility: course.visibility, ...extra, modules };
 }

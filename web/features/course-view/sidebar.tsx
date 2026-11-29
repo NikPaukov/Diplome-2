@@ -1,4 +1,5 @@
-import type { CourseDto, ResourceDto } from "@stezhka/shared";
+import type { CourseDto, ModuleDto, ResourceDto } from "@stezhka/shared";
+import type { TFunction } from "i18next";
 
 import { Chip, Progress } from "@heroui/react";
 import {
@@ -35,6 +36,18 @@ export function resourceLabel(r: ResourceDto, t: (key: string) => string) {
   return heading ? heading.replace(/[*_`]/g, "") : t(`types.${r.type}`);
 }
 
+/** "Module n" counts main modules only; an additional (remediation) module has no number of its own. */
+export function moduleLabel(
+  course: CourseDto,
+  module: ModuleDto,
+  t: TFunction<"courseView">,
+) {
+  if (module.kind === "remediation") return t("remediation");
+  const main = course.modules.filter((m) => m.kind === "main");
+
+  return t("moduleN", { n: main.indexOf(module) + 1 });
+}
+
 export function Sidebar({
   course,
   selectedId,
@@ -49,21 +62,16 @@ export function Sidebar({
   return (
     <nav aria-label={t("contents")}>
       <ol className="flex flex-col gap-5">
-        {course.modules.map((m, i) => {
+        {course.modules.map((m) => {
           const locked = m.status === "locked";
 
           return (
             <li key={m.id} className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2 text-tiny text-default-500">
-                {t("moduleN", { n: i + 1 })}
+                {moduleLabel(course, m, t)}
                 <Chip color={STATUS_COLOR[m.status]} size="sm" variant="flat">
                   {t(`status.${m.status}`)}
                 </Chip>
-                {m.kind === "remediation" && (
-                  <Chip size="sm" variant="bordered">
-                    {t("remediation")}
-                  </Chip>
-                )}
               </div>
               <h3 className="font-semibold leading-snug">{m.title}</h3>
               <Progress
@@ -113,38 +121,5 @@ export function Sidebar({
         })}
       </ol>
     </nav>
-  );
-}
-
-/** FR-27: P(L) per sub-topic as stored; live updates after each attempt come with adaptation. */
-export function MasteryPanel({ course }: { course: CourseDto }) {
-  const { t } = useTranslation("courseView");
-  const title = (id: string) =>
-    course.topics.find((x) => x.id === id)?.title ?? id;
-
-  return (
-    <section aria-labelledby="mastery-title" className="flex flex-col gap-3">
-      <h2 className="font-semibold" id="mastery-title">
-        {t("mastery.title")}
-      </h2>
-      {course.mastery.length === 0 && (
-        <p className="text-small text-default-500">{t("mastery.empty")}</p>
-      )}
-      {course.mastery.map((m) => (
-        <Progress
-          key={m.topic}
-          showValueLabel
-          color={m.probability >= course.targetMastery ? "success" : "warning"}
-          label={title(m.topic)}
-          size="sm"
-          value={Math.round(m.probability * 100)}
-        />
-      ))}
-      <p className="text-tiny text-default-500">
-        {t("mastery.target", {
-          percent: Math.round(course.targetMastery * 100),
-        })}
-      </p>
-    </section>
   );
 }
