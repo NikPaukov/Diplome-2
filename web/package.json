@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --ext .ts,.tsx --max-warnings 0",
-    "test": "node --no-warnings lib/sse.check.mjs"
+    "test": "node --no-warnings lib/sse.check.mjs && node --no-warnings features/code-runner/runner.check.mjs"
   },
   "dependencies": {
     "@auth0/nextjs-auth0": "4.33.0",
