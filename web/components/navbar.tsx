@@ -33,6 +33,11 @@ export default function AppNavbar() {
       </NavbarBrand>
       <NavbarContent className="gap-1 sm:gap-2" justify="end">
         <NavbarItem>
+          <NextLink className="px-1 text-small text-foreground" href="/catalog">
+            {t("nav.catalog")}
+          </NextLink>
+        </NavbarItem>
+        <NavbarItem>
           <LanguageSwitcher />
         </NavbarItem>
         <NavbarItem>
@@ -67,6 +72,11 @@ export default function AppNavbar() {
               <DropdownItem key="profile" href="/profile">
                 {t("nav.profile")}
               </DropdownItem>
+              {user.role === "admin" ? (
+                <DropdownItem key="admin" href="/admin">
+                  {t("nav.admin")}
+                </DropdownItem>
+              ) : null}
               <DropdownItem
                 key="logout"
                 className="text-danger"

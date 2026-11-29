@@ -29,6 +29,16 @@ let running = 0;
 /** Emits the job DTO under the job id after every change of status, step or progress. */
 export const jobEvents = new EventEmitter().setMaxListeners(0);
 
+const finishedListeners: ((job: GenerationJobDoc) => unknown)[] = [];
+
+/**
+ * `listener` is called once each time a job run ends in `done`, `stopped` or `failed` (also for jobs resumed on boot),
+ * with the job as saved. It is not awaited: it never delays the queue, and its errors are only logged.
+ */
+export function onJobFinished(listener: (job: GenerationJobDoc) => unknown) {
+  finishedListeners.push(listener);
+}
+
 const TERMINAL = new Set<JobDto['status']>(['done', 'stopped', 'failed']);
 export const isTerminal = (status: JobDto['status']) => TERMINAL.has(status);
 
@@ -104,15 +114,25 @@ async function pump() {
 async function run(id: string) {
   const job = await update(id, { $set: { status: 'running' }, $unset: { error: 1 } }, { status: { $in: ['queued', 'running'] } });
   if (!job) return; // deleted with its course, or no longer runnable
+  let outcome: { status: 'done' | 'stopped' | 'failed'; error?: string };
   try {
     const handler = handlers.get(job.type);
     if (!handler) throw new Error(`No handler registered for job type ${job.type}`);
     await handler(job, context(job));
-    await update(id, { $set: { status: 'done' } });
+    outcome = { status: 'done' };
   } catch (err) {
     const status = err instanceof CostLimitExceeded ? 'stopped' : 'failed';
     if (status === 'failed') logger.warn(`Job ${id} (${job.type}) failed: ${err instanceof Error ? err.message : err}`);
-    await update(id, { $set: { status, error: err instanceof Error ? err.message : String(err) } });
+    outcome = { status, error: err instanceof Error ? err.message : String(err) };
+  }
+  // Only the run that moves the job out of `running` announces it, so listeners hear of each finish once.
+  const finished = await update(id, { $set: outcome }, { status: 'running' });
+  if (finished) {
+    for (const listener of finishedListeners) {
+      Promise.resolve()
+        .then(() => listener(finished))
+        .catch((err) => logger.error(`Listener of job ${id} failed: ${err?.stack ?? err}`));
+    }
   }
 }
 

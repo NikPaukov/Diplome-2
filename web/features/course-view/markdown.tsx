@@ -59,7 +59,8 @@ function citationExtension({
       return i < 0 ? undefined : i;
     },
     tokenizer(src) {
-      const m = /^\[(\d{1,3})\](?![(:[])/.exec(src);
+      // Not a link or `[1][x]`; "[1]:" mid-sentence is a citation (definitions are block tokens).
+      const m = /^\[(\d{1,3})\](?![([])/.exec(src);
 
       if (m && titles.has(Number(m[1])))
         return { type: "citation", raw: m[0], n: Number(m[1]) };

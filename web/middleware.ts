@@ -8,6 +8,7 @@ const isPublic = (path: string) =>
   path === "/" ||
   path === "/catalog" ||
   path.startsWith("/catalog/") ||
+  path === "/unsubscribe" ||
   (DEV_AUTH && path === "/dev-login");
 
 export async function middleware(request: NextRequest) {

@@ -13,7 +13,13 @@ import { type StoredSyllabus, toSyllabusDto } from './syllabus';
 /** Prompts name the language of the materials in words; the model writes everything in it. */
 export const LANGUAGE_NAME: Record<Language, string> = { uk: 'Ukrainian', en: 'English' };
 
-const STEP_JOB: Partial<Record<CourseStatus, JobType>> = { draft: 'topics', diagnostic: 'diagnostic', syllabus: 'syllabus' };
+const STEP_JOB: Partial<Record<CourseStatus, JobType>> = {
+  draft: 'topics',
+  diagnostic: 'diagnostic',
+  syllabus: 'syllabus',
+  generating: 'content',
+  failed: 'content',
+};
 
 export const latestJob = (courseId: Types.ObjectId, type: JobType) =>
   GenerationJob.findOne({ course: courseId, type }).sort({ _id: -1 });

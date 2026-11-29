@@ -160,6 +160,11 @@ function MyCourses() {
                     <Chip size="sm" variant="bordered">
                       {t(`common:languages.${course.language}`)}
                     </Chip>
+                    {course.copied && (
+                      <Chip color="secondary" size="sm" variant="flat">
+                        {t("courses.copied")}
+                      </Chip>
+                    )}
                   </div>
                   {course.status === "ready" && (
                     <Progress

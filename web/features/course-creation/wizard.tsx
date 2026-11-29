@@ -11,6 +11,7 @@ import {
 import { DRAFT_ONLY_FIELDS } from "@stezhka/shared";
 import { useTranslation } from "next-i18next";
 import NextLink from "next/link";
+import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
 
 import { DiagnosticStep } from "./diagnostic-step";
@@ -60,6 +61,7 @@ function Stepper({ status }: { status: CourseStatus }) {
 export function CreationWizard({ courseId }: { courseId: string }) {
   const { t } = useTranslation(["courseCreation", "common"]);
   const [state, setState] = useState<CreationDto | "error" | null>(null);
+  const router = useRouter();
 
   const load = useCallback(() => {
     api<CreationDto>(`/courses/${courseId}/creation`, { toast: false })
@@ -71,6 +73,14 @@ export function CreationWizard({ courseId }: { courseId: string }) {
   }, [courseId]);
 
   useEffect(load, [load]);
+
+  // Once generation starts the course page takes over: it shows the progress, then the course.
+  const left =
+    state && state !== "error" && !isCreationStatus(state.course.status);
+
+  useEffect(() => {
+    if (left) router.replace(`/courses/${courseId}`);
+  }, [left]);
 
   const { live: job, reconnecting } = useLiveJob(
     state && state !== "error" ? state.job : null,
@@ -153,6 +163,20 @@ export function CreationWizard({ courseId }: { courseId: string }) {
           <h2 className="text-xl font-semibold">{t("job.steps.topics")}</h2>
           {job && (
             <JobStatus job={job} reconnecting={reconnecting} onRetried={load} />
+          )}
+          {!job && (
+            // No job at all (the server stopped between saving the course and queueing it): start one.
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-default-600">
+                {t("generation:topicsNotStarted")}
+              </p>
+              <Button
+                color="primary"
+                onPress={() => act(`/courses/${course.id}/topics`)}
+              >
+                {t("generation:startTopics")}
+              </Button>
+            </div>
           )}
           {draftJobFailed && (
             <p className="text-small text-default-600">

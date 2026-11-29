@@ -15,6 +15,7 @@
     "emptyTitle": "You have no courses yet",
     "emptyText": "Describe what you want to learn and we will generate a course for you.",
     "loadFailed": "Could not load your courses.",
+    "copied": "From catalogue",
     "progress": "Progress"
   }
 }

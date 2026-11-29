@@ -158,7 +158,8 @@ const courseBase = {
 };
 
 /** Item of "my courses"; `progress` as defined by `progress()` in server modules/grading/service.ts, 0..1. */
-export const CourseSummaryDto = z.object({ ...courseBase, moduleCount: z.number(), progress: z.number() });
+/** `copied`: joined from the catalogue or a share link (`sourceCourse` set). */
+export const CourseSummaryDto = z.object({ ...courseBase, moduleCount: z.number(), progress: z.number(), copied: z.boolean() });
 export type CourseSummaryDto = z.infer<typeof CourseSummaryDto>;
 
 export const CourseDto = z.object({

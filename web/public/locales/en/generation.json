@@ -1,0 +1,51 @@
+{
+  "title": "Generating the course",
+  "intro": "Lectures and exercises are written module by module, about two minutes each. You can leave this page: generation goes on, and the course in your list shows its state.",
+  "queued": "Waiting in the queue…",
+  "modulesDone": "Modules ready: {{done}} of {{total}}",
+  "elapsed": "{{m}} min {{s}} s",
+  "reconnecting": "Connection lost, reconnecting…",
+  "stages": {
+    "lecture": "Writing lectures",
+    "quiz": "Writing exercises",
+    "code": "Writing the programming task",
+    "coverage": "Checking that every objective is taught and tested"
+  },
+  "moduleState": {
+    "done": "Ready",
+    "pending": "Waiting"
+  },
+  "stopped": "Generation stopped: the cost limit of this course was reached. An administrator has to resume it; nothing already generated is lost.",
+  "failed": "Generation failed. Retrying continues from where it stopped.",
+  "studyMeanwhile": "You can already study the finished first module.",
+  "retry": "Retry",
+  "notStarted": "Generation has not started.",
+  "start": "Start generation",
+  "startTopics": "Extract sub-topics",
+  "topicsNotStarted": "Sub-topic extraction has not started yet.",
+  "regenerate": {
+    "open": {
+      "lecture": "Regenerate lecture",
+      "task": "Regenerate task"
+    },
+    "comment": "What should change?",
+    "hint": {
+      "lecture": "A new version replaces this lecture; it will show as unread.",
+      "task": "A new version replaces this task; your earlier answers to it are removed."
+    },
+    "left": "Regenerations left: {{count}}",
+    "none": "No regenerations of this item are left.",
+    "submit": "Regenerate",
+    "cancel": "Cancel",
+    "running": "Writing a new version… this takes up to a minute.",
+    "done": "The new version is ready.",
+    "failed": "The new version did not pass the checks; the previous one is kept."
+  },
+  "errors": {
+    "cost_limit_retry_forbidden": "Only an administrator can resume a generation stopped by its cost limit.",
+    "job_not_retryable": "This generation cannot be retried now. Reload the page.",
+    "job_in_progress": "Generation is already in progress.",
+    "wrong_course_status": "The course has moved on. Reload the page.",
+    "regeneration_limit_reached": "No regenerations of this item are left."
+  }
+}

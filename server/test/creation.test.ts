@@ -411,10 +411,6 @@ describe('syllabus', () => {
     expect((await call('post', `/courses/${id}/syllabus/approve`)).body.code).toBe('WRONG_COURSE_STATUS');
     expect((await call('post', `/courses/${id}/syllabus`)).body.code).toBe('WRONG_COURSE_STATUS');
     expect((await call('put', `/courses/${id}/syllabus`, 'alice', { modules: [{ id: 'm1', title: 'x', objectives: [] }] })).body.code).toBe('WRONG_COURSE_STATUS');
-
-    const generate = await call('post', `/courses/${id}/generate`);
-    expect(generate.status).toBe(501);
-    expect(generate.body.code).toBe('CONTENT_GENERATION_NOT_IMPLEMENTED');
   });
 
   it('refuses to approve a syllabus that does not exist', async () => {

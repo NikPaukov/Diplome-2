@@ -29,19 +29,45 @@ export async function userFromToken(token: string): Promise<UserDoc> {
   if (!sub) throw new AppError(401, 'INVALID_TOKEN', 'Invalid or expired token');
 
   const existing = await User.findOne({ sub });
-  if (existing) return existing;
+  if (existing) {
+    // A listed admin who verified the address after the first sign-in: re-read the flag (best effort, until verified).
+    if (!existing.emailVerified && config.adminEmails.has(existing.email)) {
+      const info = await userInfo(token, sub).catch(() => undefined);
+      if (info?.email_verified) existing.emailVerified = true;
+    }
+    return withRole(existing);
+  }
 
+  const info = await userInfo(token, sub);
+  return createUser({
+    sub,
+    email: info.email,
+    emailVerified: info.email_verified ?? false,
+    name: info.name,
+    picture: info.picture,
+  });
+}
+
+async function userInfo(token: string, sub: string) {
   const res = await fetch(new URL('userinfo', issuer), { headers: { authorization: `Bearer ${token}` } });
   if (!res.ok) throw new AppError(401, 'INVALID_TOKEN', `Userinfo request failed with ${res.status}`);
   const info = UserInfo.safeParse(await res.json());
   if (!info.success || info.data.sub !== sub) throw new AppError(403, 'EMAIL_REQUIRED', 'The account has no e-mail address');
-  return createUser({
-    sub,
-    email: info.data.email,
-    emailVerified: info.data.email_verified ?? false,
-    name: info.data.name,
-    picture: info.data.picture,
-  });
+  return info.data;
+}
+
+/** ADMIN_EMAILS is the only source of the admin role: a verified listed e-mail has it, every other user does not. */
+const roleFor = (email: string, verified: boolean) => (verified && config.adminEmails.has(email) ? 'admin' : 'learner');
+
+/** Grants or revokes admin on the next request after ADMIN_EMAILS (or the verification) changed. */
+async function withRole(user: UserDoc): Promise<UserDoc> {
+  const role = roleFor(user.email, user.emailVerified);
+  if (user.role !== role || user.isModified()) {
+    if (user.role !== role) logger.info(`Role of ${user.email} changed to ${role} (ADMIN_EMAILS)`);
+    user.role = role;
+    await user.save();
+  }
+  return user;
 }
 
 /** DEV_AUTH seam: the `X-Dev-User` header names the user by e-mail. */
@@ -49,7 +75,8 @@ export async function userFromDevEmail(email: string): Promise<UserDoc> {
   const parsed = z.email().safeParse(email.trim().toLowerCase());
   if (!parsed.success) throw new AppError(401, 'INVALID_DEV_USER', 'X-Dev-User must be an e-mail address');
   const sub = `dev|${parsed.data}`;
-  return (await User.findOne({ sub })) ?? createUser({ sub, email: parsed.data, emailVerified: true });
+  const existing = await User.findOne({ sub });
+  return existing ? withRole(existing) : createUser({ sub, email: parsed.data, emailVerified: true });
 }
 
 async function createUser(data: { sub: string; email: string; emailVerified: boolean; name?: string; picture?: string }) {
@@ -59,7 +86,7 @@ async function createUser(data: { sub: string; email: string; emailVerified: boo
       ...data,
       email,
       name: data.name || email.split('@')[0],
-      role: data.emailVerified && config.adminEmails.has(email) ? 'admin' : 'learner',
+      role: roleFor(email, data.emailVerified),
     });
   } catch (err) {
     if ((err as { code?: number }).code !== 11000) throw err;

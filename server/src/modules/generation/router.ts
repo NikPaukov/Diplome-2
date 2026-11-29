@@ -1,12 +1,14 @@
-import { DiagnosticAnswersBody, RegenerateSyllabusBody, SyllabusEditBody } from '@stezhka/shared';
+import { DiagnosticAnswersBody, RegenerateBody, RegenerateSyllabusBody, SyllabusEditBody } from '@stezhka/shared';
 import { type Request, type Response, Router } from 'express';
-import { AppError, validate } from '../../lib/http';
+import { validate } from '../../lib/http';
 import { Course } from '../../models/course';
 import { requireCourseOwner } from '../courses/middleware';
 import { skipDiagnostic, startDiagnostic, submitDiagnostic } from './diagnostic';
 import { creationDto } from './service';
 import { approveSyllabus, editSyllabus, requestSyllabus } from './syllabus';
-import './topics';
+import { startGeneration } from './content';
+import { regenerationState, requestRegeneration } from './regenerate';
+import { startTopics } from './topics';
 
 export const router = Router();
 
@@ -46,7 +48,21 @@ router.post('/courses/:courseId/syllabus/approve', requireCourseOwner, async (re
   await state(req, res);
 });
 
-// Placeholder until content generation exists: the content feature replaces this route with the real job start.
-router.post('/courses/:courseId/generate', requireCourseOwner, () => {
-  throw new AppError(501, 'CONTENT_GENERATION_NOT_IMPLEMENTED', 'Course content generation is not available yet');
+router.post('/courses/:courseId/topics', requireCourseOwner, async (req, res) => {
+  await startTopics(req.course!, req.user!._id);
+  await state(req, res, 202);
+});
+
+router.post('/courses/:courseId/generate', requireCourseOwner, async (req, res) => {
+  await startGeneration(req.course!, req.user!._id);
+  await state(req, res, 202);
+});
+
+router.get('/courses/:courseId/resources/:resourceId/regeneration', requireCourseOwner, async (req, res) => {
+  res.json(await regenerationState(req.course!, String(req.params.resourceId)));
+});
+
+router.post('/courses/:courseId/resources/:resourceId/regenerate', requireCourseOwner, async (req, res) => {
+  const { comment } = validate(RegenerateBody, req.body);
+  res.status(202).json(await requestRegeneration(req.course!, String(req.params.resourceId), req.user!._id, comment));
 });

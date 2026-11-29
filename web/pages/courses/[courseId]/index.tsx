@@ -7,10 +7,10 @@ import type {
 import { addToast, Button, Progress, Spinner } from "@heroui/react";
 import { ChevronDownIcon } from "lucide-react";
 import { i18n, useTranslation } from "next-i18next";
-import NextLink from "next/link";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import SharePanel from "@/features/catalog/share-panel";
 import { isCreationStatus } from "@/features/course-creation/stages";
 import {
   ModuleFinishedNotice,
@@ -21,11 +21,18 @@ import {
   resourceLabel,
   Sidebar,
 } from "@/features/course-view/sidebar";
+import { GenerationPanel } from "@/features/generation/progress";
+import { Regenerate } from "@/features/generation/regenerate";
 import DefaultLayout from "@/layouts/default";
 import { api, ApiError, toastError } from "@/lib/api";
 import { withI18n } from "@/lib/i18n";
 
-export const getServerSideProps = withI18n("courseView", "codeRunner");
+export const getServerSideProps = withI18n(
+  "courseView",
+  "codeRunner",
+  "catalog",
+  "generation",
+);
 
 const storageKey = (courseId: string) => `stezhka:course:${courseId}:resource`;
 
@@ -88,18 +95,23 @@ export default function CoursePage() {
               reload={() => reload().then(setCourse)}
             />
           ) : (
-            <div className="flex flex-col items-center gap-4 py-16 text-center">
-              <h1 className="text-2xl font-bold">{course.title}</h1>
-              <p className="text-default-500">
-                {t(
-                  course.status === "failed"
-                    ? "notReady.failed"
-                    : "notReady.generating",
-                )}
-              </p>
-              <Button as={NextLink} href="/" variant="flat">
-                {t("notReady.home")}
-              </Button>
+            // generating, or failed / stopped: progress first; a finished first module can be studied meanwhile
+            <div className="flex flex-col gap-8">
+              {course.modules.every((m) => m.status === "locked") && (
+                <h1 className="text-2xl font-bold sm:text-3xl">
+                  {course.title}
+                </h1>
+              )}
+              <GenerationPanel
+                course={course}
+                onSettled={() => reload().then(setCourse)}
+              />
+              {course.modules.some((m) => m.status !== "locked") && (
+                <CourseView
+                  course={course}
+                  reload={() => reload().then(setCourse)}
+                />
+              )}
             </div>
           )}
         </>
@@ -199,6 +211,7 @@ function CourseView({
           size="sm"
           value={Math.round(course.progress * 100)}
         />
+        {course.status === "ready" && <SharePanel courseId={course.id} />}
       </header>
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -273,11 +286,19 @@ function CourseView({
                 </h2>
               </div>
               <ResourceView
-                key={current.resource.id}
+                key={`${current.resource.id}:${current.resource.version}`}
                 course={course}
                 resource={current.resource}
                 submit={submit}
               />
+              {course.status === "ready" && (
+                <Regenerate
+                  key={current.resource.id}
+                  courseId={course.id}
+                  resource={current.resource}
+                  onDone={reload}
+                />
+              )}
               <nav className="flex justify-between gap-3 border-t-1 border-default-200 pt-4">
                 <Button
                   isDisabled={index <= 0}

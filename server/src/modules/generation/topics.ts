@@ -1,11 +1,12 @@
 // Step "topics" (thesis table 3.10, row 1): questionnaire → sub-topics. Prompt and output schema of the step.
 import type { Language, Level } from '@stezhka/shared';
 import { z } from 'zod';
-import { Course } from '../../models/course';
+import type { Types } from 'mongoose';
+import { Course, type CourseDoc } from '../../models/course';
 import { LearnerProfile } from '../../models/learner-profile';
-import { register } from '../jobs/service';
+import { enqueue, register } from '../jobs/service';
 import { generate } from '../llm/service';
-import { LANGUAGE_NAME } from './service';
+import { LANGUAGE_NAME, assertIdle, wrongStatus } from './service';
 
 // At least 3: fewer makes per-topic mastery meaningless and cannot spread over the minimum of 3 modules.
 // At most 10: the diagnostic asks 2 questions per sub-topic, so it stays within 20 questions (about 10 minutes),
@@ -56,3 +57,13 @@ register('topics', async (job, ctx) => {
   });
   await ctx.progress(1, 1, 'topics');
 });
+
+/**
+ * (Re)starts extraction for a draft. createCourse enqueues it right after committing the course, so a server stop in
+ * between leaves a draft without a job; the wizard offers this then, as the syllabus step does for its job.
+ */
+export async function startTopics(course: CourseDoc, userId: Types.ObjectId) {
+  if (course.status !== 'draft') throw wrongStatus('draft');
+  await assertIdle(course._id, 'topics');
+  await enqueue('topics', { courseId: course._id, userId });
+}

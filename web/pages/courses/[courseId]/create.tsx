@@ -5,7 +5,11 @@ import { CreationWizard } from "@/features/course-creation/wizard";
 import DefaultLayout from "@/layouts/default";
 import { withI18n } from "@/lib/i18n";
 
-export const getServerSideProps = withI18n("courseCreation", "sources");
+export const getServerSideProps = withI18n(
+  "courseCreation",
+  "sources",
+  "generation",
+);
 
 export default function CreateCoursePage() {
   const { t } = useTranslation("courseCreation");

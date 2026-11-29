@@ -34,6 +34,8 @@ const generationJobSchema = new Schema(
   { timestamps: true },
 );
 generationJobSchema.index({ status: 1 });
+// Admin job list: newest first, optionally by status (the index above) or type.
+generationJobSchema.index({ createdAt: -1 });
 
 export const GenerationJob = model('GenerationJob', generationJobSchema);
 export type GenerationJobDoc = HydratedDocumentFromSchema<typeof generationJobSchema>;

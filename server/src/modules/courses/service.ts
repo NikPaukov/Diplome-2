@@ -44,6 +44,7 @@ export async function listCourses(userId: Types.ObjectId, page: number, limit: n
     ...courseBaseDto(c),
     moduleCount: modules.get(c.id) ?? 0,
     progress: progress.get(c.id) ?? 0,
+    copied: !!c.sourceCourse,
   }));
   return { items, total, page, limit };
 }

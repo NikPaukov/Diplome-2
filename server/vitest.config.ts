@@ -12,6 +12,7 @@ export default defineConfig({
       AUTH0_DOMAIN: 'stezhka-test.eu.auth0.com',
       AUTH0_AUDIENCE: 'https://api.stezhka.test',
       ADMIN_EMAILS: 'admin@example.com',
+      MAIL_SECRET: 'test-mail-secret-0123456789abcdef0123',
     },
   },
 });

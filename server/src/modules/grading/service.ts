@@ -16,7 +16,7 @@ import type { Types } from 'mongoose';
 import { AppError, validate } from '../../lib/http';
 import { logger } from '../../lib/logger';
 import { Attempt } from '../../models/attempt';
-import type { CourseDoc } from '../../models/course';
+import { Course, type CourseDoc } from '../../models/course';
 import { Module, type ModuleDoc } from '../../models/module';
 import { Resource, type ResourceDoc } from '../../models/resource';
 import { getSettings } from '../../models/settings';
@@ -254,9 +254,10 @@ export async function onModuleFinished(course: CourseDoc, module: ModuleDoc): Pr
 
 /**
  * Opens the first module that is neither completed nor skipped, if it is locked. Also the way a course that has just
- * become `ready` gets its first module opened.
+ * become `ready` gets its first module opened. Nothing opens before then: later modules may have no content yet.
  */
 export async function openNextModule(courseId: Id): Promise<ModuleDoc | null> {
+  if (!(await Course.exists({ _id: courseId, status: 'ready' }))) return null;
   const modules = await Module.find({ course: courseId }, { status: 1 }).sort({ order: 1 });
   const next = modules.find((m) => m.status !== 'completed' && m.status !== 'skipped');
   if (next?.status !== 'locked') return null;

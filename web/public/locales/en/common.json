@@ -2,6 +2,8 @@
   "appName": "Stezhka",
   "appDescription": "Personalised courses generated for what you want to learn",
   "nav": {
+    "admin": "Administration",
+    "catalog": "Catalogue",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "profile": "Profile",
