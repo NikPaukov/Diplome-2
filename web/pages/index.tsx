@@ -14,6 +14,7 @@ import NextLink from "next/link";
 import { useEffect, useState } from "react";
 
 import { useUser } from "@/context/user";
+import { isCreationStatus } from "@/features/course-creation/stages";
 import DefaultLayout from "@/layouts/default";
 import { api } from "@/lib/api";
 import { loginHref } from "@/lib/auth";
@@ -142,7 +143,7 @@ function MyCourses() {
                 isPressable
                 as={NextLink}
                 className="h-full"
-                href={`/courses/${course.id}`}
+                href={`/courses/${course.id}${isCreationStatus(course.status) ? "/create" : ""}`}
               >
                 <CardBody className="flex flex-col gap-3">
                   <h2 className="line-clamp-2 text-lg font-semibold">

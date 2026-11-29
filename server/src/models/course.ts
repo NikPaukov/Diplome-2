@@ -17,6 +17,10 @@ const courseSchema = new Schema(
     shareToken: String,
     sourceCourse: { type: Schema.Types.ObjectId, ref: 'Course' },
     hiddenByAdmin: { type: Boolean, required: true, default: false },
+    // Creation flow working data, shapes in modules/generation: diagnostic questions with their correct options and
+    // the learner's answers; the proposed syllabus until approval turns it into Module documents.
+    diagnostic: Schema.Types.Mixed,
+    syllabus: Schema.Types.Mixed,
   },
   { timestamps: true },
 );

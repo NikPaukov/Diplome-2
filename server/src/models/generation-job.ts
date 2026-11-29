@@ -20,7 +20,7 @@ const generationJobSchema = new Schema(
     user: { type: Schema.Types.ObjectId, ref: 'User' },
     type: {
       type: String,
-      enum: ['sourceSearch', 'indexing', 'diagnostic', 'syllabus', 'content', 'remediation', 'regenerate', 'demo'],
+      enum: ['topics', 'sourceSearch', 'indexing', 'diagnostic', 'syllabus', 'content', 'remediation', 'regenerate', 'demo'],
       required: true,
     },
     status: { type: String, enum: JobStatus.options, required: true, default: 'queued' },

@@ -40,6 +40,8 @@ export const Settings = z.object({
   maxExplanationsPerLecture: count.default(3),
   maxRemediationsPerTopic: count.default(2),
   maxCoursesPerUserPerDay: count.default(3),
+  // Syllabus regenerations with a comment per course (FR-15)
+  maxSyllabusRegenerations: count.default(3),
   // Mastery model (thesis 3.5.1–3.5.3)
   bktTransit: probability.default(0.1),
   bktSlip: probability.default(0.1),
@@ -53,7 +55,8 @@ export const Settings = z.object({
   moduleHours: z.number().positive().default(3),
   // Retrieval (3.5.5)
   retrievalTopK: z.number().int().min(1).default(5),
-  retrievalMinScore: probability.default(0.3),
+  // Calibrated for multilingual-e5-small, whose cosine scores are compressed: unrelated text still scores ~0.73–0.77.
+  retrievalMinScore: probability.default(0.78),
   // Notifications
   reminderAfterDays: z.number().int().min(1).default(3),
 });

@@ -1,0 +1,126 @@
+{
+  "newTitle": "New course",
+  "newIntro": "Tell us what you want to learn. We will split the topic into sub-topics, find sources, check where you start from and propose a syllabus you can change.",
+  "wizardTitle": "Course creation",
+  "stages": {
+    "draft": "Questionnaire",
+    "sources": "Sources",
+    "diagnostic": "Diagnostic",
+    "syllabus": "Syllabus",
+    "approved": "Generation"
+  },
+  "stageOf": "Step {{n}} of {{total}}",
+  "form": {
+    "topic": "Topic",
+    "topicHint": "For example: Python basics, SQL for analysts, the history of Kyivan Rus",
+    "goal": "Goal",
+    "goalHint": "What you want to be able to do after the course",
+    "level": "Your current level",
+    "levels": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },
+    "hoursPerWeek": "Hours per week",
+    "weeks": "Duration, weeks",
+    "targetMastery": "Target mastery",
+    "targetMasteryHint": "How well you want to know each sub-topic. The course offers extra material when you are below it.",
+    "language": "Language of materials",
+    "create": "Create course",
+    "save": "Save questionnaire",
+    "saved": "Questionnaire saved",
+    "lockedHint": "Topic, level and language are fixed once the sub-topics are extracted.",
+    "applyHint": "Regenerate the syllabus to apply the changes.",
+    "errors": {
+      "topic": "Enter 3 to 200 characters",
+      "goal": "Enter 3 to 1000 characters",
+      "level": "Choose a level",
+      "hoursPerWeek": "Enter a whole number from 1 to 80",
+      "weeks": "Enter a whole number from 1 to 52",
+      "targetMastery": "Choose a value from 50 to 95 %",
+      "language": "Choose a language"
+    }
+  },
+  "questionnaire": "Questionnaire",
+  "load": {
+    "failed": "Could not load the course.",
+    "retry": "Try again"
+  },
+  "job": {
+    "running": "In progress…",
+    "queued": "Waiting in the queue…",
+    "elapsed": "{{s}} s",
+    "failed": "Generation failed. Retrying usually helps.",
+    "stopped": "Generation stopped: the cost limit was reached. An administrator can continue it.",
+    "retry": "Retry",
+    "reconnecting": "Connection lost, reconnecting…",
+    "steps": {
+      "topics": "Extracting sub-topics",
+      "questions": "Writing diagnostic questions",
+      "syllabus": "Building the syllabus"
+    }
+  },
+  "topics": {
+    "title": "Sub-topics of the course",
+    "fixQuestionnaire": "You can change the questionnaire and retry."
+  },
+  "sources": {
+    "waiting": "Approve the sources of the course to continue."
+  },
+  "diagnostic": {
+    "title": "Diagnostic test",
+    "intro": "A short test of about {{n}} questions shows what you already know, so the course does not repeat it. You can skip it: then your self-assessment is used.",
+    "start": "Start the test",
+    "skip": "Skip the diagnostic",
+    "failedSkip": "The test could not be generated. Retry or skip the diagnostic.",
+    "question": "Question {{n}} of {{total}}",
+    "dontKnow": "I don't know",
+    "unanswered": "Unanswered questions count as not known.",
+    "submit": "Submit answers"
+  },
+  "mastery": {
+    "title": "Your starting level",
+    "skipped": "Based on your self-assessment"
+  },
+  "syllabus": {
+    "title": "Syllabus",
+    "summary": "{{count}} modules, about {{hours}} h",
+    "doesNotFit": "The goal needs about {{nTopic}} modules, but {{nTime}} fit into your time. The syllabus is shortened to {{n}}. Narrow the goal or extend the duration in the questionnaire, then regenerate.",
+    "dropped": "Left out",
+    "hours": "{{h}} h",
+    "edit": "Edit",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "moduleTitle": "Module {{n}} title",
+    "objective": "Objective {{n}} of module {{m}}",
+    "moveUp": "Move module {{n}} up",
+    "moveDown": "Move module {{n}} down",
+    "remove": "Remove module {{n}}",
+    "regenerate": "Regenerate",
+    "comment": "What should change?",
+    "commentHint": "Optional. For example: more practice, fewer theory modules",
+    "regenerationsLeft": "Regenerations left: {{n}}",
+    "noRegenerations": "No regenerations left",
+    "approve": "Approve syllabus",
+    "generateFirst": "Generate syllabus"
+  },
+  "approved": {
+    "title": "Syllabus approved",
+    "text": "Everything is ready to generate lectures and exercises for every module.",
+    "generate": "Generate course"
+  },
+  "done": {
+    "text": "The course has left the creation steps.",
+    "open": "Open course"
+  },
+  "errors": {
+    "course_limit_reached": "You have reached the daily limit of new courses. Try again tomorrow.",
+    "questionnaire_locked": "The syllabus is approved; the questionnaire can no longer change.",
+    "questionnaire_field_locked": "Topic, level and language can change only before the sub-topics are extracted.",
+    "wrong_course_status": "The course has moved to another step. The page has been refreshed.",
+    "job_in_progress": "Generation is still in progress. Wait for it to finish.",
+    "diagnostic_exists": "The test has already been generated.",
+    "diagnostic_not_ready": "The test has not been generated yet.",
+    "syllabus_not_ready": "The syllabus has not been generated yet.",
+    "syllabus_regeneration_limit": "No syllabus regenerations left.",
+    "invalid_syllabus_edit": "These changes to the syllabus are not allowed.",
+    "content_generation_not_implemented": "Course generation is not available yet.",
+    "job_not_retryable": "This job cannot be retried."
+  }
+}
