@@ -1,4 +1,4 @@
-// Step "topics" (thesis table 3.10, row 1): questionnaire → sub-topics. Prompt and output schema of the step.
+// Step "topics" (thesis table 3.11, row 1): questionnaire → sub-topics. Prompt and output schema of the step.
 import type { Language, Level } from '@stezhka/shared';
 import { z } from 'zod';
 import type { Types } from 'mongoose';

@@ -13,6 +13,7 @@ import { getSettings } from '../../models/settings';
 import { anthropic } from './anthropic';
 import { claudeCli } from './claude-cli';
 import { fake } from './fake';
+import { openrouter } from './openrouter';
 import { type Provider, ProviderError, type ProviderResult, type Source } from './provider';
 
 export { fake } from './fake';
@@ -32,7 +33,7 @@ export type GenerateOptions<T> = {
   system: string;
   /** Untrusted text by name (questionnaire, chunks, pages...): sent as tagged data blocks (NFR-16). */
   data: Record<string, string>;
-  /** Semantic checks (thesis table 3.10); returned messages are fed back to the model on the next attempt. */
+  /** Semantic checks (thesis table 3.11); returned messages are fed back to the model on the next attempt. */
   validate?: (value: T, meta: { sources: Source[] }) => string[];
   ctx: LlmCtx;
   webSearch?: boolean;
@@ -58,8 +59,9 @@ export class LlmFailed extends AppError {
 /** The only way to reach a model: structured answer, retries with feedback, cost accounting, one LlmCall per attempt. */
 export async function generate<T>(opts: GenerateOptions<T>): Promise<T> {
   const settings = await getSettings();
-  const provider = providers[config.llmProvider];
   const model = settings.models[opts.step];
+  // "vendor/model" ids (other vendors, NFR-19) go through the OpenRouter router; the rest to the configured provider.
+  const provider = model.includes('/') ? openrouter : providers[config.llmProvider];
   const jsonSchema = toJsonSchema(opts.schema);
   const { system, prompt } = buildPrompt(opts.system, opts.data);
 

@@ -1,4 +1,4 @@
-// Step "tasks" (thesis table 3.10, row 6): module objectives + the finished lecture text → exercises.
+// Step "tasks" (thesis table 3.11, row 6): module objectives + the finished lecture text → exercises.
 // Two prompts with their output schemas: choice / open / practice tasks, and a code task with tests (programming modules).
 import {
   type CodeLanguage,

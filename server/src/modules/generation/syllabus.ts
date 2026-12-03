@@ -1,4 +1,4 @@
-// Step "syllabus" (thesis table 3.10, row 4; 3.5.4): questionnaire, mastery, sub-topics, source summaries → modules
+// Step "syllabus" (thesis table 3.11, row 4; 3.5.4): questionnaire, mastery, sub-topics, source summaries → modules
 // with objectives. Prompt and output schema of the step, the module-count formulas, then editing and approval.
 import type { Language, Level, Settings, SyllabusDto, SyllabusEditBody } from '@stezhka/shared';
 import mongoose, { type Types } from 'mongoose';

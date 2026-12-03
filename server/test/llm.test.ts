@@ -10,9 +10,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { GenerationJob } from '../src/models/generation-job';
 import { LlmCall } from '../src/models/llm-call';
-import { updateSettings } from '../src/models/settings';
+import { getSettings, updateSettings } from '../src/models/settings';
 import { anthropic, buildRequest, parseResponse } from '../src/modules/llm/anthropic';
 import { claudeCli, cli, parseCliOutput } from '../src/modules/llm/claude-cli';
+import * as router from '../src/modules/llm/openrouter';
 import { ProviderError } from '../src/modules/llm/provider';
 import { CostLimitExceeded, LlmFailed, buildPrompt, fake, generate, toJsonSchema } from '../src/modules/llm/service';
 
@@ -245,6 +246,51 @@ describe('anthropic provider (stubbed client)', () => {
       await expect(anthropic.generate(req)).rejects.toMatchObject({ transient: false });
     } finally {
       create.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
+describe('openrouter provider (stubbed fetch)', () => {
+  const req = { step: 'syllabus' as const, model: 'openai/gpt-6.2-sol', system: 'S', prompt: 'P', jsonSchema: { type: 'object' }, webSearch: false };
+  const answer = (content: string | null, extra = {}) => ({
+    choices: [{ finish_reason: 'stop', message: { content } }],
+    usage: { prompt_tokens: 76, completion_tokens: 75, cost: 0.000902 },
+    ...extra,
+  });
+
+  it('asks for structured output and takes tokens and cost from the router', () => {
+    expect(router.buildRequest(req)).toMatchObject({
+      model: 'openai/gpt-6.2-sol',
+      messages: [{ role: 'system', content: 'S' }, { role: 'user', content: 'P' }],
+      response_format: { type: 'json_schema', json_schema: { name: 'syllabus', strict: true, schema: { type: 'object' } } },
+    });
+    expect(router.parseResponse(answer('{"a":1}'))).toEqual({ value: { a: 1 }, inputTokens: 76, outputTokens: 75, costUsd: 0.000902 });
+    expect(router.parseResponse(answer('{"cut off')).value).toBe('{"cut off');
+    expect(() => router.parseResponse({ error: { code: 502, message: 'upstream' } })).toThrow(expect.objectContaining({ transient: true }));
+    expect(() => router.parseResponse({ error: { code: 400, message: 'bad schema' } })).toThrow(expect.objectContaining({ transient: false }));
+  });
+
+  it('maps HTTP errors and is chosen by the gateway for vendor/model ids', async () => {
+    vi.stubEnv('FAL_KEY', 'test-key');
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify(answer('{"ok":true}'))))
+      .mockResolvedValueOnce(new Response('busy', { status: 429 }))
+      .mockResolvedValueOnce(new Response('no', { status: 401 }));
+    const { models } = await getSettings();
+    try {
+      await updateSettings({ models: { ...models, topics: 'openai/gpt-6.2-sol' } });
+      const value = await generate({ step: 'topics', schema: z.object({ ok: z.boolean() }), system: 'S', data: {}, ctx: { userId: new Types.ObjectId() } });
+      expect(value).toEqual({ ok: true });
+      expect(fetch.mock.calls[0][1]?.headers).toMatchObject({ Authorization: 'Key test-key' });
+      expect(await LlmCall.findOne({ provider: 'openrouter' }).lean()).toMatchObject({ cost: 0.000902, costSource: 'provider', inputTokens: 76 });
+      await expect(router.openrouter.generate(req)).rejects.toMatchObject({ transient: true });
+      await expect(router.openrouter.generate(req)).rejects.toMatchObject({ transient: false });
+      await expect(router.openrouter.generate({ ...req, webSearch: true })).rejects.toMatchObject({ transient: false });
+    } finally {
+      await updateSettings({ models });
+      fetch.mockRestore();
       vi.unstubAllEnvs();
     }
   });

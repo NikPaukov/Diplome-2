@@ -53,11 +53,11 @@ async function seedRich(owner: Types.ObjectId) {
   const course = await seedFixtureCourse(owner);
   const upload = await SourceDocument.create({ course: course._id, origin: 'upload', title: SECRET.uploadTitle, status: 'indexed', chunkCount: 1 });
   const chunk = await Chunk.create({ course: course._id, source: upload._id, order: 0, text: SECRET.uploadText, embedding: [0.6, 0.8] });
-  const lecture = await Resource.findOne({ course: course._id, type: 'lecture', order: 1 }).sort({ createdAt: 1 }).orFail();
+  const m1 = await Module.findOne({ course: course._id, order: 1 }).orFail();
+  const lecture = await Resource.findOne({ course: course._id, module: m1._id, type: 'lecture', order: 1 }).orFail();
   const content = lecture.content as LectureContent;
   lecture.content = { markdown: `${content.markdown}\n\nЗа конспектом автора [3].`, citations: [...content.citations, { n: 3, chunkId: chunk.id }] };
   await lecture.save();
-  const m1 = await Module.findOne({ course: course._id, order: 1 }).orFail();
   await Module.updateOne({ _id: m1._id }, { status: 'completed' });
   await Module.updateOne({ course: course._id, order: 2 }, { status: 'open' });
   const rem = await Module.create({ course: course._id, order: 1.5, title: SECRET.remediation, kind: 'remediation', status: 'completed' });

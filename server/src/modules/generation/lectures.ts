@@ -1,4 +1,4 @@
-// Step "lecture" (thesis table 3.10, row 5): module, objectives, learner profile, retrieved fragments → one lecture.
+// Step "lecture" (thesis table 3.11, row 5): module, objectives, learner profile, retrieved fragments → one lecture.
 // Prompt and output schema of the step, its checks, and the shared context every content prompt gets.
 import type { Language, LectureContent, Level, Objective, Topic } from '@stezhka/shared';
 import { z } from 'zod';

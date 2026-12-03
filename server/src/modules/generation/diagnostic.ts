@@ -1,4 +1,4 @@
-// Step "diagnostic" (thesis table 3.10, row 3; 3.5.2): sub-topics + self-assessed level → single-choice questions.
+// Step "diagnostic" (thesis table 3.11, row 3; 3.5.2): sub-topics + self-assessed level → single-choice questions.
 // Prompt and output schema of the step, then taking, grading and skipping the test.
 import type { DiagnosticAnswersBody, DiagnosticQuestionDto, Language, Level } from '@stezhka/shared';
 import mongoose, { type Types } from 'mongoose';
