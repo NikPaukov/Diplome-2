@@ -39,7 +39,8 @@
     "cancel": "Cancel",
     "running": "Writing a new version… this takes up to a minute.",
     "done": "The new version is ready.",
-    "failed": "The new version did not pass the checks; the previous one is kept."
+    "failed": "The new version did not pass the checks; the previous one is kept.",
+    "leftShort": "{{count}} left"
   },
   "errors": {
     "cost_limit_retry_forbidden": "Only an administrator can resume a generation stopped by its cost limit.",

@@ -4,7 +4,8 @@ import { useId } from "react";
 import { Blaze } from "./blaze";
 import { Eyebrow } from "./eyebrow";
 
-export type TrailState = "done" | "current" | "ahead";
+/** skipped: behind like done, but drawn as a hollow pine ring and spoken as skipped. */
+export type TrailState = "done" | "skipped" | "current" | "ahead";
 
 export type TrailStep = {
   key: string;
@@ -17,6 +18,7 @@ export type TrailStep = {
 
 const LABEL: Record<TrailState, string> = {
   done: "text-foreground",
+  skipped: "text-default-500",
   current: "font-semibold text-foreground",
   ahead: "text-default-500",
 };
@@ -27,7 +29,7 @@ function Marker({ state }: { state: TrailState }) {
 
   return (
     <span
-      className={`block h-4 w-4 shrink-0 rounded-full ${state === "done" ? "bg-primary" : "border-2 border-ahead bg-content1"}`}
+      className={`block h-4 w-4 shrink-0 rounded-full ${state === "done" ? "bg-primary" : state === "skipped" ? "border-[3px] border-primary bg-content1" : "border-2 border-ahead bg-content1"}`}
     />
   );
 }
@@ -49,9 +51,10 @@ export function Trail({
 }) {
   const { t } = useTranslation("common");
   const summaryId = useId();
-  const done = steps.filter((s) => s.state === "done").length;
+  const behind = (s: TrailStep) => s.state === "done" || s.state === "skipped";
+  const done = steps.filter(behind).length;
   const line = (step: TrailStep) =>
-    step.state === "done" ? "bg-primary" : vertical ? "bg-dash-y" : "bg-dash-x";
+    behind(step) ? "bg-primary" : vertical ? "bg-dash-y" : "bg-dash-x";
 
   return (
     <>
@@ -90,7 +93,7 @@ export function Trail({
                 {!last && <span className={`w-[3px] flex-1 ${line(step)}`} />}
               </span>
               <div
-                className={`flex min-w-0 flex-1 flex-col gap-0.5 ${last ? "" : "pb-5"}`}
+                className={`relative flex min-w-0 flex-1 flex-col gap-0.5 ${last ? "" : "pb-5"}`}
               >
                 {step.eyebrow && (
                   <Eyebrow

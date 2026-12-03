@@ -51,6 +51,7 @@
   "trail": {
     "summary": "{{done}} of {{total}} done",
     "done": "done",
+    "skipped": "skipped",
     "current": "you are here",
     "ahead": "ahead"
   }

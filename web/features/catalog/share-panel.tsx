@@ -17,7 +17,10 @@ import { field, radio } from "@/components/field";
 import { showCatalogError } from "@/features/catalog/preview";
 import { api } from "@/lib/api";
 
-/** UC-13: the owner's access settings for a course. Renders nothing for a course that cannot be shared. */
+/**
+ * UC-13: the owner's access settings for a course. Renders nothing for a course that cannot be shared. Lays out as
+ * two items of the parent's wrapping flex row: the button, and the settings card on a line of its own.
+ */
 export default function SharePanel({ courseId }: { courseId: string }) {
   const { t } = useTranslation("catalog");
   const [sharing, setSharing] = useState<SharingDto>();
@@ -61,11 +64,11 @@ export default function SharePanel({ courseId }: { courseId: string }) {
         : undefined;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="contents">
       <Button
         aria-controls="course-sharing"
         aria-expanded={open}
-        className="self-start bg-content1"
+        className="bg-content1"
         startContent={<Share2Icon aria-hidden size={16} />}
         variant="bordered"
         onPress={() => setOpen(!open)}
@@ -73,7 +76,7 @@ export default function SharePanel({ courseId }: { courseId: string }) {
         {t("share.button")} · {t(`share.${sharing.visibility}`)}
       </Button>
       {open && (
-        <Card className="surface" id="course-sharing" shadow="none">
+        <Card className="surface basis-full" id="course-sharing" shadow="none">
           <CardBody className="flex flex-col gap-4 p-5">
             <RadioGroup
               isDisabled={busy}

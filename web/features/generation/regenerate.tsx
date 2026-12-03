@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { showError } from "./errors";
 
+import { field } from "@/components/field";
 import { useLiveJob } from "@/features/course-creation/job";
 import { api } from "@/lib/api";
 
@@ -79,15 +80,21 @@ export function Regenerate({
 
   if (!state) return null;
 
+  // The page footer is a wrapping row: the form and the progress take a line of their own.
   if (running)
     return (
-      <div aria-live="polite" className="flex flex-col gap-2" role="status">
+      <div
+        aria-live="polite"
+        className="surface flex basis-full flex-col gap-3 p-5"
+        role="status"
+      >
         <Progress
           isIndeterminate
           aria-label={t("regenerate.running")}
+          classNames={{ track: "bg-track", indicator: "bg-blaze" }}
           size="sm"
         />
-        <p className="text-small text-default-600">{t("regenerate.running")}</p>
+        <p className="text-small text-default-500">{t("regenerate.running")}</p>
       </div>
     );
 
@@ -95,33 +102,40 @@ export function Regenerate({
   const valid = comment.trim().length >= 3;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={`flex flex-col gap-3 ${open ? "basis-full" : ""}`}>
       {live?.status === "failed" && (
-        <p className="text-small text-danger-600" role="alert">
+        <p
+          className="rounded-medium bg-danger-50 px-4 py-3 text-small text-danger-700"
+          role="alert"
+        >
           {t("regenerate.failed")}
         </p>
       )}
       {open ? (
-        <div className="flex flex-col gap-3 rounded-large bg-content2 p-4">
+        <div className="surface flex flex-col gap-4 p-5 sm:p-6">
           <Textarea
+            {...field}
             description={t(`regenerate.hint.${kind}`)}
             label={t("regenerate.comment")}
+            labelPlacement="outside"
             maxLength={1000}
             minRows={2}
             value={comment}
             onValueChange={setComment}
           />
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <span className="mr-auto text-small text-default-500">
+            <span className="mr-auto font-mono text-tiny text-default-500">
               {t("regenerate.left", { count: state.left })}
             </span>
-            <Button variant="flat" onPress={() => setOpen(false)}>
+            <Button variant="light" onPress={() => setOpen(false)}>
               {t("regenerate.cancel")}
             </Button>
+            {/* Secondary: the page keeps its one primary action (mark as read / next). */}
             <Button
-              color="primary"
+              className="bg-content1 font-semibold"
               isDisabled={!valid}
               isLoading={busy}
+              variant="bordered"
               onPress={submit}
             >
               {t("regenerate.submit")}
@@ -129,21 +143,23 @@ export function Regenerate({
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
           <Button
+            className="-ml-3 text-default-500 data-[hover=true]:text-foreground"
             isDisabled={state.left === 0}
-            size="sm"
             startContent={<RefreshCwIcon aria-hidden size={16} />}
-            variant="flat"
+            variant="light"
             onPress={() => setOpen(true)}
           >
             {t(`regenerate.open.${kind}`)}
+            {state.left > 0 &&
+              ` · ${t("regenerate.leftShort", { count: state.left })}`}
           </Button>
-          <span className="text-small text-default-500">
-            {state.left === 0
-              ? t("regenerate.none")
-              : t("regenerate.left", { count: state.left })}
-          </span>
+          {state.left === 0 && (
+            <span className="text-small text-default-500">
+              {t("regenerate.none")}
+            </span>
+          )}
         </div>
       )}
     </div>

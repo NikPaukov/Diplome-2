@@ -5,29 +5,29 @@ import type {
 } from "@stezhka/shared";
 
 import { Button, Progress } from "@heroui/react";
+import { ChevronDownIcon } from "lucide-react";
 import { useTranslation } from "next-i18next";
 import { useCallback, useEffect, useState } from "react";
 
 import { showError } from "./offer";
 
+import { Eyebrow } from "@/components/eyebrow";
 import { useLiveJob } from "@/features/course-creation/job";
-import Markdown from "@/features/course-view/markdown";
+import Markdown, { READING } from "@/features/course-view/markdown";
 import { api } from "@/lib/api";
 
 const MODES: ExplainMode[] = ["simpler", "examples"];
 
 /**
- * "Explain differently" under a lecture (FR-31, UC-11): a choice of two ways, no free text. Runs as a job, so a reload
- * finds it running or finished; the explanations are shown below the lecture and never replace it.
- * Mount with `key={`${resource.id}:${resource.version}`}`.
+ * "Explain differently" for a lecture (FR-31, UC-11): a choice of two ways, no free text. Runs as a job, so a reload
+ * finds it running or finished. Returns the controls (for the lecture card's header) and the results (shown below
+ * the lecture, never replacing it); both are null until the state has loaded. Use in a component keyed by
+ * `${resource.id}:${resource.version}`.
  */
-export function ExplainDifferently({
-  courseId,
-  resource,
-}: {
-  courseId: string;
-  resource: Extract<ResourceDto, { type: "lecture" }>;
-}) {
+export function useExplanations(
+  courseId: string,
+  resource: Extract<ResourceDto, { type: "lecture" }>,
+) {
   const { t, i18n } = useTranslation("adaptation");
   const [state, setState] = useState<ExplanationsDto>();
   const [busy, setBusy] = useState<ExplainMode>();
@@ -70,7 +70,7 @@ export function ExplainDifferently({
     }
   };
 
-  if (!state) return null;
+  if (!state) return { controls: null, results: null };
   const titles = new Map(
     resource.content.references.map((x) => [x.n, x.title]),
   );
@@ -79,66 +79,95 @@ export function ExplainDifferently({
       dateStyle: "short",
       timeStyle: "short",
     });
+  const headingId = `explain-${resource.id}`;
 
-  return (
-    <section
-      aria-labelledby={`explain-${resource.id}`}
-      className="flex flex-col gap-3 rounded-large bg-content2 p-4"
+  const controls = (
+    <div
+      aria-label={t("explain.title")}
+      className="flex flex-wrap items-center gap-2"
+      role="group"
     >
-      <h3 className="font-semibold" id={`explain-${resource.id}`}>
-        {t("explain.title")}
-      </h3>
-      {running ? (
-        <div aria-live="polite" className="flex flex-col gap-2" role="status">
+      {MODES.map((mode) => (
+        <Button
+          key={mode}
+          className="bg-content1"
+          isDisabled={state.left === 0 || running || (!!busy && busy !== mode)}
+          isLoading={busy === mode}
+          variant="bordered"
+          onPress={() => ask(mode)}
+        >
+          {t(`explain.ask.${mode}`)}
+        </Button>
+      ))}
+      {state.left === 0 ? (
+        <span className="text-small text-default-500">{t("explain.none")}</span>
+      ) : (
+        <span className="font-mono text-tiny text-default-500">
+          <span aria-hidden>
+            {t("explain.leftShort", { count: state.left })}
+          </span>
+          <span className="sr-only">
+            {t("explain.left", { count: state.left })}
+          </span>
+        </span>
+      )}
+    </div>
+  );
+
+  const results = (running || failed || state.items.length > 0) && (
+    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-[1.25rem]" id={headingId}>
+          {t("explain.title")}
+        </h2>
+        <p className="text-small text-default-500">{t("explain.note")}</p>
+      </div>
+      {running && (
+        <div
+          aria-live="polite"
+          className="surface flex flex-col gap-3 p-5"
+          role="status"
+        >
           <Progress
             isIndeterminate
             aria-label={t("explain.running")}
+            classNames={{ track: "bg-track", indicator: "bg-blaze" }}
             size="sm"
           />
-          <p className="text-small text-default-600">{t("explain.running")}</p>
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          {MODES.map((mode) => (
-            <Button
-              key={mode}
-              isDisabled={state.left === 0 || (!!busy && busy !== mode)}
-              isLoading={busy === mode}
-              size="sm"
-              variant="flat"
-              onPress={() => ask(mode)}
-            >
-              {t(`explain.mode.${mode}`)}
-            </Button>
-          ))}
-          <span className="text-small text-default-500">
-            {state.left === 0
-              ? t("explain.none")
-              : t("explain.left", { count: state.left })}
-          </span>
+          <p className="text-small text-default-500">{t("explain.running")}</p>
         </div>
       )}
       {failed && !running && (
-        <p className="text-small text-danger-600" role="alert">
+        <p
+          className="rounded-medium bg-danger-50 px-4 py-3 text-small text-danger-700"
+          role="alert"
+        >
           {t("explain.failed")}
         </p>
       )}
       {state.items.map((x, i) => (
-        <details
-          key={x.id}
-          className="rounded-medium bg-content1 p-3"
-          open={i === 0}
-        >
-          <summary className="cursor-pointer select-none text-small font-medium">
-            {t(`explain.mode.${x.mode}`)} · {date(x.createdAt)}
+        <details key={x.id} className="surface group" open={i === 0}>
+          <summary className="flex min-h-11 cursor-pointer select-none flex-wrap items-center gap-x-3 px-5 py-3 sm:px-8">
+            <Eyebrow className="text-blaze-text">
+              {t(`explain.mode.${x.mode}`)}
+            </Eyebrow>
+            <span className="font-mono text-tiny text-default-500">
+              {date(x.createdAt)}
+            </span>
+            <ChevronDownIcon
+              aria-hidden
+              className="ml-auto shrink-0 transition-transform group-open:rotate-180"
+              size={18}
+            />
           </summary>
-          <div className="mt-2">
+          <div className="px-5 pb-6 sm:px-8">
             <Markdown
               citations={
                 titles.size
                   ? { prefix: `ref-${resource.id}`, titles }
                   : undefined
               }
+              className={READING}
               text={x.markdown}
             />
           </div>
@@ -146,4 +175,6 @@ export function ExplainDifferently({
       ))}
     </section>
   );
+
+  return { controls, results };
 }

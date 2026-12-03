@@ -3,30 +3,36 @@
   "topicLine_skip": "{{title}}: {{percent}} % (threshold {{bar}} %)",
   "reinforce": {
     "title": "Some sub-topics of “{{title}}” are below your target",
-    "hint": "Reinforcement adds a short module before the next one: a simpler lecture and new exercises on these sub-topics, written with your mistakes in mind. It takes a minute or two. Or go on as you are.",
     "yes": "Reinforce",
     "continue": "Continue to the next module",
     "finish": "Finish the course as it is",
     "limit": "Reinforcement of these sub-topics has been used up.",
     "failed": "The additional module could not be prepared. Try again or continue.",
-    "stopped": "Preparing the additional module was stopped by the cost limit. You can continue."
+    "stopped": "Preparing the additional module was stopped by the cost limit. You can continue.",
+    "eyebrow": "finished",
+    "yesHint": "A short additional module before the next one: a simpler lecture and new exercises on these sub-topics, written with your mistakes in mind. Takes a minute or two.",
+    "continueHint": "The sub-topics stay below the target. You can come back to finished tasks at any time.",
+    "finishHint": "The sub-topics stay below the target. The course materials stay available."
   },
   "reinforcing": {
     "title": "Preparing additional material for “{{title}}”…",
-    "hint": "This takes a minute or two. You can leave the page: the module opens by itself when it is ready."
+    "hint": "This takes a minute or two. You can leave the page: the module opens by itself when it is ready.",
+    "eyebrow": "reinforcement",
+    "steps": "Steps done: {{done}} of {{total}}"
   },
   "skip": {
     "title": "You seem to know “{{title}}” already",
-    "hint": "Your mastery of every sub-topic of this module is above the threshold. You can skip it — it stays available to open later — or take it anyway.",
     "yes": "Skip the module",
-    "take": "Take it anyway"
+    "take": "Take it anyway",
+    "eyebrow": "can be skipped",
+    "yesHint": "Your mastery of every sub-topic of this module is above the threshold. The module stays available to open later.",
+    "takeHint": "Take the module as planned."
   },
   "mastery": {
     "title": "Mastery of sub-topics",
     "meaning": "The probability that you have mastered the sub-topic, estimated from your answers. It is not a grade.",
     "empty": "Mastery has not been estimated yet.",
     "bar": "{{title}}: {{percent}} %, target {{target}} %",
-    "targetMark": "Your target",
     "reached": "Target reached",
     "weak": "Below target",
     "changes": "Latest changes",
@@ -39,7 +45,9 @@
     "targetLabel": "Target mastery",
     "targetHint": "When a sub-topic of a finished module is below the target, the course offers extra material.",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "learning": "Still learning",
+    "summary": "Mastery · target {{percent}}%"
   },
   "explain": {
     "title": "Explain differently",
@@ -50,7 +58,13 @@
     "running": "Writing a new explanation, about half a minute. Keep reading: it appears here, also after a reload.",
     "failed": "The explanation could not be written right now. Try again a little later.",
     "left": "Explanations left: {{count}}",
-    "none": "No explanations of this lecture are left."
+    "none": "No explanations of this lecture are left.",
+    "ask": {
+      "simpler": "Explain more simply",
+      "examples": "Other examples"
+    },
+    "note": "Extra explanations of the lecture above; the lecture itself does not change.",
+    "leftShort": "{{count}} left"
   },
   "errors": {
     "no_such_offer": "This choice is no longer pending. The page has the current state.",
@@ -59,5 +73,8 @@
     "job_in_progress": "This is already being prepared — please wait",
     "cost_limit_retry_forbidden": "Stopped by the cost limit; only an administrator can continue it",
     "module_locked": "Finish the previous modules first"
-  }
+  },
+  "whereNext": "Where next?",
+  "note_reinforce": "target {{bar}}%",
+  "note_skip": "threshold {{bar}}%"
 }

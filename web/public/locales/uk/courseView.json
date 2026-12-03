@@ -10,12 +10,6 @@
   "moduleN": "Модуль {{n}}",
   "moduleProgress": "Прогрес модуля «{{title}}»",
   "remediation": "Додатковий",
-  "status": {
-    "locked": "Закритий",
-    "open": "Відкритий",
-    "completed": "Пройдений",
-    "skipped": "Пропущений"
-  },
   "types": {
     "lecture": "Лекція",
     "mcq": "Тестове питання",
@@ -88,5 +82,9 @@
     "module_locked": "Спершу завершіть попередні модулі",
     "resource_not_found": "Завдання не знайдено",
     "validation_error": "Некоректна відповідь"
-  }
+  },
+  "breadcrumb": "Навігаційний ланцюжок",
+  "position": "Модуль {{n}} із {{total}} · пройдено {{percent}} %",
+  "progressValue": "Пройдено {{percent}} %",
+  "pager": "Перехід між матеріалами"
 }

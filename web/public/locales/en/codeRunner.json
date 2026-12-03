@@ -1,6 +1,9 @@
 {
   "entrypoint": "{{language}} · write the function {{name}}",
-  "languages": { "javascript": "JavaScript", "python": "Python" },
+  "languages": {
+    "javascript": "JavaScript",
+    "python": "Python"
+  },
   "editor": "Your solution",
   "editorHint": "Tab inserts spaces. To leave the editor with the keyboard, press Esc, then Tab.",
   "run": "Run",
@@ -22,5 +25,8 @@
   "expected": "Expected",
   "actual": "Actual",
   "error": "Exception",
-  "output": "Output"
+  "output": "Output",
+  "test": "Test",
+  "result": "Result",
+  "publicTests": "Results of the public tests"
 }

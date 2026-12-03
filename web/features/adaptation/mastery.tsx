@@ -1,17 +1,87 @@
 import type { AdaptationDto, CourseDto, MasteryDto } from "@stezhka/shared";
 
-import { Button, Chip, Slider } from "@heroui/react";
-import { CheckIcon, XIcon } from "lucide-react";
+import { Button, Slider } from "@heroui/react";
+import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 import { useTranslation } from "next-i18next";
 import { useState } from "react";
 
 import { showError } from "./offer";
 
+import { Eyebrow } from "@/components/eyebrow";
+import { MasteryBar, MasteryState } from "@/components/mastery-bar";
 import { moduleLabel, resourceLabel } from "@/features/course-view/sidebar";
 import { api } from "@/lib/api";
 
 const pct = (p: number) => Math.round(p * 100);
 const RECENT = 4;
+const STATE_TEXT: Record<MasteryState, string> = {
+  reached: "mastery.reached",
+  below: "mastery.weak",
+  learning: "mastery.learning",
+};
+
+/** Below the target is "below" once every main module teaching the topic is behind, "learning" until then. */
+function topicState(
+  course: CourseDto,
+  topic: string,
+  probability: number,
+  target: number,
+): MasteryState {
+  if (probability >= target) return "reached";
+  const modules = course.modules.filter(
+    (m) => m.kind === "main" && m.objectives.some((o) => o.topic === topic),
+  );
+
+  return modules.length &&
+    modules.every((m) => m.status === "completed" || m.status === "skipped")
+    ? "below"
+    : "learning";
+}
+
+/** One topic against a bar (the target or a threshold). The bar is drawn; the sentence before it is what is spoken. */
+export function TopicBar({
+  title,
+  probability,
+  bar,
+  state,
+  note,
+  spoken,
+}: {
+  title: string;
+  probability: number;
+  bar: number;
+  state: MasteryState;
+  /** Shown after the value; defaults to the state for anything but "reached". */
+  note?: string;
+  /** Replaces the default spoken sentence. */
+  spoken?: string;
+}) {
+  const { t, i18n } = useTranslation("adaptation");
+  const stateText = t(STATE_TEXT[state]);
+
+  return (
+    <div>
+      <p className="sr-only">
+        {spoken ??
+          `${t("mastery.bar", { title, percent: pct(probability), target: pct(bar) })}. ${stateText}`}
+      </p>
+      <div aria-hidden>
+        <MasteryBar
+          label={title}
+          note={
+            note ??
+            (state === "reached"
+              ? undefined
+              : stateText.toLocaleLowerCase(i18n.language))
+          }
+          state={state}
+          target={bar}
+          value={probability}
+        />
+      </div>
+    </div>
+  );
+}
 
 /**
  * FR-27: P(L) per sub-topic against the learner's target, with its latest changes and what caused them; the target
@@ -27,32 +97,103 @@ export function MasteryPanel({
   const { t } = useTranslation("adaptation");
   const title = (id: string) =>
     course.topics.find((x) => x.id === id)?.title ?? id;
+  const changed = course.mastery.filter((m) => m.history.length > 0);
 
   return (
-    <section aria-labelledby="mastery-title" className="flex flex-col gap-4">
-      <div>
-        <h2 className="font-semibold" id="mastery-title">
-          {t("mastery.title")}
-        </h2>
-        <p className="text-tiny text-default-500">{t("mastery.meaning")}</p>
-      </div>
+    <section
+      aria-labelledby="mastery-title"
+      className="surface flex flex-col gap-4 p-5"
+    >
+      <h2 className="text-medium" id="mastery-title">
+        {t("mastery.title")}
+      </h2>
       {course.mastery.length === 0 && (
         <p className="text-small text-default-500">{t("mastery.empty")}</p>
       )}
       {course.mastery.map((m) => (
-        <Topic
+        <TopicBar
           key={m.topic}
-          course={course}
-          mastery={m}
+          bar={course.targetMastery}
+          probability={m.probability}
+          state={topicState(
+            course,
+            m.topic,
+            m.probability,
+            course.targetMastery,
+          )}
           title={title(m.topic)}
         />
       ))}
+      <p className="text-tiny text-default-500">{t("mastery.meaning")}</p>
+      {changed.length > 0 && (
+        <details className="group border-t border-divider pt-1 text-small">
+          <summary className="flex min-h-11 cursor-pointer select-none items-center gap-2 font-medium">
+            {t("mastery.changes")}
+            <ChevronDownIcon
+              aria-hidden
+              className="ml-auto shrink-0 transition-transform group-open:rotate-180"
+              size={18}
+            />
+          </summary>
+          <div className="flex flex-col gap-4 pb-2 pt-1">
+            {changed.map((m) => (
+              <Changes
+                key={m.topic}
+                course={course}
+                mastery={m}
+                title={title(m.topic)}
+              />
+            ))}
+          </div>
+        </details>
+      )}
       <Target course={course} onChanged={onChanged} />
     </section>
   );
 }
 
-function Topic({
+/** Phones: the topics of the module being studied, where the learner sees them; the full panel is in the contents. */
+export function MasterySummary({
+  course,
+  topics,
+}: {
+  course: CourseDto;
+  topics: string[];
+}) {
+  const { t } = useTranslation("adaptation");
+  const list = course.mastery.filter((m) => topics.includes(m.topic));
+
+  if (!list.length) return null;
+
+  return (
+    <section
+      aria-labelledby="mastery-summary"
+      className="surface flex flex-col gap-3 p-4 lg:hidden"
+    >
+      <h2 id="mastery-summary">
+        <Eyebrow>
+          {t("mastery.summary", { percent: pct(course.targetMastery) })}
+        </Eyebrow>
+      </h2>
+      {list.map((m) => (
+        <TopicBar
+          key={m.topic}
+          bar={course.targetMastery}
+          probability={m.probability}
+          state={topicState(
+            course,
+            m.topic,
+            m.probability,
+            course.targetMastery,
+          )}
+          title={course.topics.find((x) => x.id === m.topic)?.title ?? m.topic}
+        />
+      ))}
+    </section>
+  );
+}
+
+function Changes({
   course,
   mastery,
   title,
@@ -63,7 +204,6 @@ function Topic({
 }) {
   const { t } = useTranslation("adaptation");
   const { t: tc } = useTranslation("courseView");
-  const reached = mastery.probability >= course.targetMastery;
   const task = (id?: string) => {
     for (const m of course.modules) {
       const r = m.resources.find((x) => x.id === id);
@@ -77,99 +217,35 @@ function Topic({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-2 text-small">
-        <span className="min-w-0 font-medium">{title}</span>
-        <span className="shrink-0 tabular-nums">
-          {pct(mastery.probability)} %
-        </span>
-      </div>
-      <div
-        aria-label={t("mastery.bar", {
-          title,
-          percent: pct(mastery.probability),
-          target: pct(course.targetMastery),
-        })}
-        className="relative h-2 rounded-full bg-default-200"
-        role="img"
-      >
-        <div
-          className={`h-2 rounded-full ${reached ? "bg-success" : "bg-warning"}`}
-          style={{ width: `${pct(mastery.probability)}%` }}
-        />
-        <div
-          className="absolute -top-1 h-4 w-0.5 bg-foreground"
-          style={{ left: `${pct(course.targetMastery)}%` }}
-          title={t("mastery.targetMark")}
-        />
-      </div>
-      <div className="flex items-center justify-between gap-2">
-        <Chip color={reached ? "success" : "warning"} size="sm" variant="flat">
-          {t(reached ? "mastery.reached" : "mastery.weak")}
-        </Chip>
-        <Sparkline points={mastery.history.map((h) => h.probability)} />
-      </div>
-      {recent.length > 0 && (
-        <details className="text-tiny text-default-600">
-          <summary className="cursor-pointer select-none">
-            {t("mastery.changes")}
-          </summary>
-          <ul className="mt-1 flex flex-col gap-1">
-            {recent.map((h, i) => (
-              <li key={`${h.at}:${i}`} className="flex items-start gap-1">
-                {(h.correct ?? (h.score ?? 0) >= 1) ? (
-                  <CheckIcon
-                    aria-label={t("mastery.right")}
-                    className="mt-0.5 shrink-0 text-success"
-                    role="img"
-                    size={12}
-                  />
-                ) : (
-                  <XIcon
-                    aria-label={t("mastery.wrong")}
-                    className="mt-0.5 shrink-0 text-danger"
-                    role="img"
-                    size={12}
-                  />
-                )}
-                <span className="min-w-0 flex-1">{task(h.resourceId)}</span>
-                <span className="shrink-0 tabular-nums">
-                  → {pct(h.probability)} %
-                </span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <h3 className="font-sans text-small font-semibold tracking-normal">
+        {title}
+      </h3>
+      <ul className="flex flex-col gap-1.5 text-tiny text-default-500">
+        {recent.map((h, i) => (
+          <li key={`${h.at}:${i}`} className="flex items-start gap-1.5">
+            {(h.correct ?? (h.score ?? 0) >= 1) ? (
+              <CheckIcon
+                aria-label={t("mastery.right")}
+                className="mt-0.5 shrink-0 text-primary"
+                role="img"
+                size={14}
+              />
+            ) : (
+              <XIcon
+                aria-label={t("mastery.wrong")}
+                className="mt-0.5 shrink-0 text-danger-600"
+                role="img"
+                size={14}
+              />
+            )}
+            <span className="min-w-0 flex-1">{task(h.resourceId)}</span>
+            <span className="shrink-0 font-mono text-foreground">
+              → {pct(h.probability)} %
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
-  );
-}
-
-/** The last changes of P(L) as a line from 0 to 100 %. Decorative: the list above it carries the same data. */
-function Sparkline({ points }: { points: number[] }) {
-  if (points.length < 2) return null;
-  const [w, h] = [80, 20];
-  const xy = points
-    .map(
-      (p, i) =>
-        `${((i / (points.length - 1)) * w).toFixed(1)},${(h - p * h).toFixed(1)}`,
-    )
-    .join(" ");
-
-  return (
-    <svg
-      aria-hidden
-      className="text-primary"
-      height={h}
-      viewBox={`0 0 ${w} ${h}`}
-      width={w}
-    >
-      <polyline
-        fill="none"
-        points={xy}
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-    </svg>
   );
 }
 
@@ -203,13 +279,14 @@ function Target({
 
   if (value === undefined)
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 text-small">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-divider pt-3 text-small">
         <span>
           {t("mastery.target", { percent: pct(course.targetMastery) })}
         </span>
         <Button
+          className="text-primary"
           size="sm"
-          variant="flat"
+          variant="light"
           onPress={() => setValue(course.targetMastery)}
         >
           {t("mastery.change")}
@@ -218,7 +295,7 @@ function Target({
     );
 
   return (
-    <div className="flex flex-col gap-2 rounded-medium bg-content2 p-3">
+    <div className="flex flex-col gap-3 rounded-medium bg-content2 p-4">
       <Slider
         formatOptions={{ style: "percent" }}
         label={t("mastery.targetLabel")}
@@ -231,7 +308,12 @@ function Target({
       />
       <p className="text-tiny text-default-500">{t("mastery.targetHint")}</p>
       <div className="flex justify-end gap-2">
-        <Button size="sm" variant="flat" onPress={() => setValue(undefined)}>
+        <Button
+          className="bg-content1"
+          size="sm"
+          variant="bordered"
+          onPress={() => setValue(undefined)}
+        >
           {t("mastery.cancel")}
         </Button>
         <Button color="primary" isLoading={busy} size="sm" onPress={save}>

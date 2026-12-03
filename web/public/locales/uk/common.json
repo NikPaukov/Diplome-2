@@ -51,6 +51,7 @@
   "trail": {
     "summary": "Пройдено {{done}} з {{total}}",
     "done": "пройдено",
+    "skipped": "пропущено",
     "current": "ви тут",
     "ahead": "попереду"
   }

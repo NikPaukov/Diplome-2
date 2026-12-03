@@ -10,12 +10,6 @@
   "moduleN": "Module {{n}}",
   "moduleProgress": "Progress of module “{{title}}”",
   "remediation": "Additional",
-  "status": {
-    "locked": "Locked",
-    "open": "Open",
-    "completed": "Completed",
-    "skipped": "Skipped"
-  },
   "types": {
     "lecture": "Lecture",
     "mcq": "Multiple-choice question",
@@ -88,5 +82,9 @@
     "module_locked": "Finish the previous modules first",
     "resource_not_found": "Task not found",
     "validation_error": "Invalid answer"
-  }
+  },
+  "breadcrumb": "Breadcrumb",
+  "position": "Module {{n}} of {{total}} · {{percent}}% done",
+  "progressValue": "{{percent}}% done",
+  "pager": "Move between materials"
 }

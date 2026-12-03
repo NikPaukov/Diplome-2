@@ -90,21 +90,29 @@ export function renderMarkdown(text: string, citations?: Citations): string {
 }
 
 const STYLE = [
-  "break-words leading-relaxed",
-  "[&>*+*]:mt-3",
-  "[&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-semibold",
-  "[&_h3]:mt-4 [&_h3]:text-lg [&_h3]:font-semibold [&_h4]:font-semibold",
-  "[&_ul]:list-disc [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:pl-6 [&_li]:mt-1",
-  "[&_a]:text-primary [&_a]:underline",
-  "[&_sup_a]:no-underline",
-  "[&_blockquote]:border-l-4 [&_blockquote]:border-default-300 [&_blockquote]:pl-3 [&_blockquote]:text-default-600",
-  "[&_code]:rounded-small [&_code]:bg-default-100 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em]",
-  "[&_pre]:overflow-x-auto [&_pre]:rounded-medium [&_pre]:bg-default-100 [&_pre]:p-3",
-  "[&_pre_code]:bg-transparent [&_pre_code]:p-0",
-  "[&_table]:block [&_table]:overflow-x-auto [&_table]:border-collapse",
-  "[&_td]:border [&_td]:border-default-200 [&_td]:px-2 [&_td]:py-1",
-  "[&_th]:border [&_th]:border-default-200 [&_th]:bg-default-100 [&_th]:px-2 [&_th]:py-1",
+  "break-words",
+  "[&>*+*]:mt-4",
+  "[&_h1]:text-[1.75rem] [&_h1]:leading-[1.15] [&_h1]:tracking-[-0.02em] sm:[&_h1]:text-[2.125rem]",
+  "[&_h2]:mt-8 [&_h2]:text-[1.375rem] [&_h2]:leading-tight [&_h3]:mt-6 [&_h3]:text-[1.125rem] [&_h4]:mt-5",
+  "[&_ul]:list-disc [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:pl-6 [&_li]:mt-1.5 [&_li]:pl-1",
+  "[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2",
+  // Citation markers: small mono superscript links.
+  "[&_sup]:leading-none [&_sup_a]:px-0.5 [&_sup_a]:font-mono [&_sup_a]:text-[0.8125rem] [&_sup_a]:font-medium [&_sup_a]:no-underline",
+  "[&_blockquote]:border-l-[3px] [&_blockquote]:border-default-300 [&_blockquote]:pl-4 [&_blockquote]:text-default-500",
+  "[&_hr]:border-divider",
+  "[&_code]:rounded-[4px] [&_code]:bg-code-inline [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.88em] [&_code]:font-medium",
+  // Code blocks are dark in both themes; they scroll inside their own box.
+  "[&_pre]:overflow-x-auto [&_pre]:rounded-[10px] [&_pre]:bg-code [&_pre]:px-6 [&_pre]:py-5 [&_pre]:font-mono [&_pre]:text-[0.9375rem] [&_pre]:leading-[1.6] [&_pre]:text-code-fg",
+  "[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:font-normal [&_pre_code]:text-[1em] [&_pre_code]:text-inherit",
+  // Tables keep their width and scroll horizontally inside their own bordered box.
+  "[&_table]:block [&_table]:w-max [&_table]:max-w-full [&_table]:overflow-x-auto [&_table]:rounded-medium [&_table]:border [&_table]:border-divider [&_table]:border-collapse [&_table]:text-[0.9375rem] [&_table]:leading-normal",
+  "[&_td]:min-w-[8rem] [&_th]:min-w-[8rem] [&_td]:border-t [&_td]:border-divider [&_td]:px-3 [&_td]:py-2 [&_td]:align-top",
+  "[&_th]:bg-content2 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold",
+  "[&_td+td]:border-l [&_th+th]:border-l [&_th]:border-divider",
 ].join(" ");
+
+/** The lecture's reading column: 17 px, 1.65, at most 66 characters wide. */
+export const READING = "max-w-prose text-[1.0625rem] leading-[1.65]";
 
 /** Renders untrusted markdown safely (see the note at the top of this file). Client-side only. */
 export default function Markdown({

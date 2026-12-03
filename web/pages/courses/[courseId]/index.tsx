@@ -5,13 +5,19 @@ import type {
 } from "@stezhka/shared";
 
 import { addToast, Button, Progress, Spinner } from "@heroui/react";
-import { ChevronDownIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CheckIcon,
+  MenuIcon,
+  XIcon,
+} from "lucide-react";
 import { i18n, useTranslation } from "next-i18next";
+import NextLink from "next/link";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ExplainDifferently } from "@/features/adaptation/explain";
-import { MasteryPanel } from "@/features/adaptation/mastery";
+import { MasteryPanel, MasterySummary } from "@/features/adaptation/mastery";
 import { OfferPanel } from "@/features/adaptation/offer";
 import SharePanel from "@/features/catalog/share-panel";
 import { isCreationStatus } from "@/features/course-creation/stages";
@@ -89,7 +95,12 @@ export default function CoursePage() {
         </div>
       )}
       {course === "error" && (
-        <p className="py-16 text-center text-default-500">{t("loadFailed")}</p>
+        <div className="flex flex-col items-center gap-4 py-16 text-center">
+          <p className="text-default-500">{t("loadFailed")}</p>
+          <NextLink className="font-medium text-primary underline" href="/">
+            {t("notReady.home")}
+          </NextLink>
+        </div>
       )}
       {course && course !== "error" && !creating && (
         <>
@@ -100,23 +111,10 @@ export default function CoursePage() {
             />
           ) : (
             // generating, or failed / stopped: progress first; a finished first module can be studied meanwhile
-            <div className="flex flex-col gap-8">
-              {course.modules.every((m) => m.status === "locked") && (
-                <h1 className="text-2xl font-bold sm:text-3xl">
-                  {course.title}
-                </h1>
-              )}
-              <GenerationPanel
-                course={course}
-                onSettled={() => reload().then(setCourse)}
-              />
-              {course.modules.some((m) => m.status !== "locked") && (
-                <CourseView
-                  course={course}
-                  reload={() => reload().then(setCourse)}
-                />
-              )}
-            </div>
+            <GenerationState
+              course={course}
+              reload={() => reload().then(setCourse)}
+            />
           )}
         </>
       )}
@@ -124,18 +122,118 @@ export default function CoursePage() {
   );
 }
 
-function CourseView({
+function GenerationState({
   course,
   reload,
 }: {
   course: CourseDto;
   reload: () => Promise<void>;
 }) {
-  const { t } = useTranslation("courseView");
+  const panel = <GenerationPanel course={course} onSettled={reload} />;
+
+  return course.modules.some((m) => m.status !== "locked") ? (
+    <CourseView course={course} reload={reload} top={panel} />
+  ) : (
+    <div className="flex flex-col gap-8">
+      <CourseHeader course={course} />
+      {panel}
+    </div>
+  );
+}
+
+/**
+ * Breadcrumb, title and course progress; on phones a button opens the route instead. The share control sits in the
+ * same wrapping row; its settings card opens on a line of its own below.
+ */
+function CourseHeader({
+  course,
+  menu,
+}: {
+  course: CourseDto;
+  menu?: { open: boolean; toggle: () => void };
+}) {
+  const { t } = useTranslation(["courseView", "common"]);
+  const progress = Math.round(course.progress * 100);
+  const main = course.modules.filter((m) => m.kind === "main");
+  const here = main.findIndex((m) => m.status === "open");
+
+  return (
+    <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-divider pb-5">
+      {menu && (
+        <Button
+          isIconOnly
+          aria-controls="course-contents"
+          aria-expanded={menu.open}
+          aria-label={t("contents")}
+          className="shrink-0 bg-content1 lg:hidden"
+          variant="bordered"
+          onPress={menu.toggle}
+        >
+          {menu.open ? (
+            <XIcon aria-hidden size={20} />
+          ) : (
+            <MenuIcon aria-hidden size={20} />
+          )}
+        </Button>
+      )}
+      <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-1">
+        <nav aria-label={t("breadcrumb")} className="hidden lg:block">
+          <ol className="flex items-center gap-3 text-[0.9375rem] text-default-500">
+            <li>
+              <NextLink
+                className="hover:text-foreground hover:underline"
+                href="/"
+              >
+                {t("common:nav.myCourses")}
+              </NextLink>
+            </li>
+            <li aria-hidden>/</li>
+          </ol>
+        </nav>
+        <h1 className="break-words text-[1.25rem] leading-tight lg:text-[1.75rem]">
+          {course.title}
+        </h1>
+        <p className="text-tiny text-default-500 lg:hidden">
+          {here >= 0
+            ? t("position", {
+                n: here + 1,
+                total: main.length,
+                percent: progress,
+              })
+            : t("progressValue", { percent: progress })}
+        </p>
+      </div>
+      <div className="hidden items-center gap-3.5 text-small text-default-500 lg:flex">
+        <span>{t("progressValue", { percent: progress })}</span>
+        <Progress
+          aria-label={t("progress")}
+          className="w-36"
+          classNames={{ track: "h-1.5 bg-track", indicator: "bg-primary" }}
+          size="sm"
+          value={progress}
+        />
+      </div>
+      {course.status === "ready" && <SharePanel courseId={course.id} />}
+    </header>
+  );
+}
+
+function CourseView({
+  course,
+  reload,
+  top,
+}: {
+  course: CourseDto;
+  reload: () => Promise<void>;
+  /** Shown under the header: the generation progress while the rest of the course is still being written. */
+  top?: React.ReactNode;
+}) {
+  const { t } = useTranslation(["courseView", "common"]);
   const router = useRouter();
   const [selectedId, setSelectedId] = useState<string>();
   const [finished, setFinished] = useState<ModuleFinishedDto>();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [marking, setMarking] = useState(false);
   const contentRef = useRef<HTMLElement>(null);
 
   // The notice sits above the task, which may be scrolled far down (code results).
@@ -205,64 +303,47 @@ function CourseView({
     }
   };
 
-  return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-3">
-        <h1 className="text-2xl font-bold sm:text-3xl">{course.title}</h1>
-        <Progress
-          showValueLabel
-          label={t("progress")}
-          size="sm"
-          value={Math.round(course.progress * 100)}
-        />
-        {course.status === "ready" && <SharePanel courseId={course.id} />}
-      </header>
+  const lecture = current?.resource.type === "lecture";
+  const unread = lecture && !current.resource.done;
+  // One primary action per view: after a lecture is read or a question answered, "next" takes over.
+  // A pending offer is the most prominent thing on the page, so "next" stays secondary then.
+  const nextIsPrimary =
+    !course.offer &&
+    !!current?.resource.done &&
+    (lecture || current.resource.type === "mcq");
+  const studied = current ? current.module.objectives.map((o) => o.topic) : [];
 
+  return (
+    <div className="flex flex-col gap-8">
+      <CourseHeader
+        course={course}
+        menu={{ open: menuOpen, toggle: () => setMenuOpen(!menuOpen) }}
+      />
+
+      {top}
       <OfferPanel course={course} onChanged={reload} />
 
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:pr-1">
-          <Button
-            fullWidth
-            aria-controls="course-contents"
-            aria-expanded={menuOpen}
-            className="justify-between lg:hidden"
-            endContent={
-              <ChevronDownIcon
-                aria-hidden
-                className={menuOpen ? "rotate-180" : ""}
-                size={18}
-              />
-            }
-            variant="flat"
-            onPress={() => setMenuOpen(!menuOpen)}
-          >
-            {t("contents")}
-            {current && (
-              <span className="min-w-0 flex-1 truncate text-left text-default-500">
-                · {resourceLabel(current.resource, t)}
-              </span>
-            )}
-          </Button>
-          <div
-            className={`${menuOpen ? "mt-4" : "hidden"} flex flex-col gap-8 lg:mt-0 lg:flex`}
-            id="course-contents"
-          >
-            <Sidebar
-              course={course}
-              selectedId={selectedId}
-              onSelect={select}
-            />
-            <MasteryPanel course={course} onChanged={reload} />
-          </div>
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
+        <aside
+          className={`${menuOpen ? "flex" : "hidden"} flex-col gap-7 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100vh-3rem)] lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:p-1`}
+          id="course-contents"
+        >
+          <Sidebar course={course} selectedId={selectedId} onSelect={select} />
+          <MasteryPanel course={course} onChanged={reload} />
         </aside>
 
         <section
           ref={contentRef}
           aria-label={current ? resourceLabel(current.resource, t) : undefined}
-          className="flex min-w-0 flex-1 scroll-mt-20 flex-col gap-6 outline-none"
+          className="flex min-w-0 flex-1 scroll-mt-6 flex-col gap-7 outline-none"
           tabIndex={-1}
         >
+          {/* A pending offer already shows the topics that matter, with the same bars. */}
+          {!menuOpen &&
+            course.offer?.kind !== "reinforce" &&
+            course.offer?.kind !== "skip" && (
+              <MasterySummary course={course} topics={studied} />
+            )}
           {finished && (
             <ModuleFinishedNotice
               course={course}
@@ -279,53 +360,76 @@ function CourseView({
           )}
           {current && (
             <>
-              <div>
-                <p className="text-small text-default-500">
-                  {moduleLabel(course, current.module, t)}
-                  {" · "}
-                  {current.module.title}
-                </p>
-                <h2 className="text-xl font-semibold">
-                  {t(`types.${current.resource.type}`)}
-                </h2>
-              </div>
               <ResourceView
                 key={`${current.resource.id}:${current.resource.version}`}
                 course={course}
+                eyebrow={
+                  lecture
+                    ? `${t("types.lecture")} · ${moduleLabel(course, current.module, t)}`
+                    : `${moduleLabel(course, current.module, t)} · ${current.module.title}`
+                }
                 resource={current.resource}
                 submit={submit}
               />
-              {current.resource.type === "lecture" && (
-                <ExplainDifferently
-                  key={`explain:${current.resource.id}:${current.resource.version}`}
-                  courseId={course.id}
-                  resource={current.resource}
-                />
-              )}
-              {course.status === "ready" && (
-                <Regenerate
-                  key={current.resource.id}
-                  courseId={course.id}
-                  resource={current.resource}
-                  onDone={reload}
-                />
-              )}
-              <nav className="flex justify-between gap-3 border-t-1 border-default-200 pt-4">
-                <Button
-                  isDisabled={index <= 0}
-                  variant="flat"
-                  onPress={() => select(available[index - 1].resource.id)}
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                {course.status === "ready" && (
+                  <Regenerate
+                    key={current.resource.id}
+                    courseId={course.id}
+                    resource={current.resource}
+                    onDone={reload}
+                  />
+                )}
+                <nav
+                  aria-label={t("pager")}
+                  className="ml-auto flex flex-wrap items-center justify-end gap-2"
                 >
-                  {t("prev")}
-                </Button>
-                <Button
-                  isDisabled={index >= available.length - 1}
-                  variant="flat"
-                  onPress={() => select(available[index + 1].resource.id)}
-                >
-                  {t("next")}
-                </Button>
-              </nav>
+                  {lecture && current.resource.done && (
+                    <span className="mr-2 inline-flex items-center gap-1.5 text-small font-medium text-primary">
+                      <CheckIcon aria-hidden size={16} />
+                      {t("lecture.read")}
+                    </span>
+                  )}
+                  <Button
+                    isIconOnly
+                    aria-label={t("prev")}
+                    className="bg-content1"
+                    isDisabled={index <= 0}
+                    title={t("prev")}
+                    variant="bordered"
+                    onPress={() => select(available[index - 1].resource.id)}
+                  >
+                    <ArrowLeftIcon aria-hidden size={18} />
+                  </Button>
+                  {unread && (
+                    <Button
+                      className="h-12 px-5 font-semibold"
+                      color="primary"
+                      isLoading={marking}
+                      onPress={() => {
+                        setMarking(true);
+                        submit({ read: true })
+                          .catch(() => {})
+                          .finally(() => setMarking(false));
+                      }}
+                    >
+                      {t("lecture.markRead")}
+                    </Button>
+                  )}
+                  <Button
+                    className={
+                      nextIsPrimary ? "h-12 px-5 font-semibold" : "bg-content1"
+                    }
+                    color={nextIsPrimary ? "primary" : "default"}
+                    endContent={<ArrowRightIcon aria-hidden size={18} />}
+                    isDisabled={index >= available.length - 1}
+                    variant={nextIsPrimary ? "solid" : "bordered"}
+                    onPress={() => select(available[index + 1].resource.id)}
+                  >
+                    {t("next")}
+                  </Button>
+                </nav>
+              </div>
             </>
           )}
         </section>

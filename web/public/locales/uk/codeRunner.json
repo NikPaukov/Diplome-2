@@ -1,6 +1,9 @@
 {
   "entrypoint": "{{language}} · напишіть функцію {{name}}",
-  "languages": { "javascript": "JavaScript", "python": "Python" },
+  "languages": {
+    "javascript": "JavaScript",
+    "python": "Python"
+  },
   "editor": "Ваш розв’язок",
   "editorHint": "Tab вставляє пробіли. Щоб вийти з редактора клавіатурою, натисніть Esc, потім Tab.",
   "run": "Запустити",
@@ -22,5 +25,8 @@
   "expected": "Очікувано",
   "actual": "Фактично",
   "error": "Виняток",
-  "output": "Вивід"
+  "output": "Вивід",
+  "test": "Тест",
+  "result": "Результат",
+  "publicTests": "Результати відкритих тестів"
 }
